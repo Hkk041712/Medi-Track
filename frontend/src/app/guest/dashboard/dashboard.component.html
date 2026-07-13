@@ -1,0 +1,225 @@
+<nav class="meditrack-navbar">
+  <div class="nav-container">
+    <a class="navbar-brand" href="#">
+      <i class="fas fa-prescription-bottle-alt"></i> MediTrack
+    </a>
+
+    <ul class="nav-list">
+      <li class="nav-item">
+        <a class="nav-link" (click)="scrollToSection('description')"
+          >Description</a
+        >
+      </li>
+      <li class="nav-item">
+        <a class="nav-link" (click)="scrollToSection('medicines')">Medicines</a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link login-link" routerLink="/login">
+          <i class="fas fa-sign-in-alt"></i> Login
+        </a>
+      </li>
+    </ul>
+  </div>
+</nav>
+
+<main>
+  <div class="container py-5">
+    <section id="description" class="hero-section">
+      <div class="container">
+        <div class="row justify-content-center mb-5">
+          <div class="col-lg-10 text-center">
+            <h1 class="hero-title">Welcome to MediTrack</h1>
+            <p class="hero-description">
+              MediTrack is a comprehensive online pharmacy management system
+              designed to streamline medication management, customer
+              interactions, and sales processes. Our platform bridges the gap
+              between pharmacies and customers through a secure, efficient, and
+              user-friendly interface.
+            </p>
+          </div>
+        </div>
+
+        <div class="row g-4 justify-content-center">
+          <div class="col-md-4">
+            <div class="feature-card">
+              <div class="feature-icon">
+                <i class="fas fa-shopping-cart"></i>
+              </div>
+              <h3 class="feature-title">Easy Ordering</h3>
+              <p>
+                Customers can browse, search, and order medications online with
+                order tracking at every stage.
+              </p>
+            </div>
+          </div>
+
+          <div class="col-md-4">
+            <div class="feature-card">
+              <div class="feature-icon">
+                <i class="fas fa-chart-line"></i>
+              </div>
+              <h3 class="feature-title">Sales Analytics</h3>
+              <p>
+                Comprehensive sales reports and analytics to help pharmacies
+                make data-driven decisions.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="container py-5">
+    <section id="medicines" class="medicines-section">
+      <div class="container">
+        <h2 class="section-title">Available Medicines</h2>
+
+        <div class="category-filter">
+          <div class="filter-container">
+            <label for="categoryFilter" class="filter-label">
+              <i class="fas fa-filter"></i> Filter by Category:
+            </label>
+            <select
+              id="categoryFilter"
+              class="category-select"
+              (change)="onCategoryChange($event)"
+            >
+              <option value="all">All Categories</option>
+              <option
+                *ngIf="isLoading && categories.length === 0"
+                value="loading"
+                disabled
+              >
+                Loading categories...
+              </option>
+              <option *ngFor="let category of categories" [value]="category">
+                {{ category }}
+              </option>
+              <ng-container
+                *ngIf="
+                  !isLoading && categories.length === 0 && medicines.length > 0
+                "
+              >
+                <option
+                  *ngFor="let category of extractCategoriesFromMedicines()"
+                  [value]="category"
+                >
+                  {{ category }}
+                </option>
+              </ng-container>
+            </select>
+          </div>
+        </div>
+
+        <div class="medicine-table-container">
+          <div class="table-responsive">
+            <table class="medicine-table">
+              <thead>
+                <tr>
+                  <th><i class="fas fa-barcode"></i> Code</th>
+                  <th><i class="fas fa-capsules"></i> Medicine Name</th>
+                  <th><i class="fas fa-tags"></i> Category</th>
+                  <th><i class="fas fa-box"></i> Stock</th>
+                  <th><i class="fas fa-tag"></i> Price</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngIf="isLoading">
+                  <td colspan="5">
+                    <div class="loading-spinner">
+                      <div class="spinner"></div>
+                      <p>Loading medicines...</p>
+                    </div>
+                  </td>
+                </tr>
+
+                <tr *ngIf="!isLoading && errorMessage">
+                  <td colspan="5" class="error-message">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <p>{{ errorMessage }}</p>
+                    <p style="font-size: 0.9rem; margin-top: 10px; color: #666">
+                      Debug Info:<br />
+                      - API URL: {{ apiUrl }}<br />
+                      - Categories API: {{ categoriesApiUrl }}<br />
+                      - Check browser Console (F12) for errors<br />
+                      - Check Network tab in DevTools
+                    </p>
+                    <button
+                      (click)="testConnection()"
+                      class="login-btn mt-3"
+                      style="margin-right: 10px"
+                    >
+                      <i class="fas fa-wifi"></i> Test Connection
+                    </button>
+                    <button
+                      (click)="fetchAllData()"
+                      class="login-btn mt-3"
+                      style="background: #27ae60"
+                    >
+                      <i class="fas fa-redo"></i> Retry Load All Data
+                    </button>
+                  </td>
+                </tr>
+
+                <tr
+                  *ngIf="
+                    !isLoading &&
+                    !errorMessage &&
+                    filteredMedicines.length === 0
+                  "
+                >
+                  <td colspan="5" class="error-message">
+                    <i class="fas fa-search"></i>
+                    <p *ngIf="medicines.length === 0">
+                      No medicines found in database.
+                    </p>
+                    <p *ngIf="medicines.length > 0">
+                      No medicines match the selected category.
+                    </p>
+                  </td>
+                </tr>
+                <tr *ngFor="let medicine of filteredMedicines">
+                  <td class="medicine-code">{{ medicine.MCode || "N/A" }}</td>
+                  <td class="medicine-name">
+                    {{ medicine.MName || "Unknown Medicine" }}
+                  </td>
+                  <td class="medicine-category">
+                    <span class="category-badge">{{
+                      medicine.MCategory || "General"
+                    }}</span>
+                  </td>
+                  <td class="medicine-stock">
+                    <span [ngClass]="getStockClass(medicine.MStock || 0)">
+                      {{ medicine.MStock || 0 }}
+                    </span>
+                  </td>
+                  <td class="medicine-price">
+                    {{ formatPrice(medicine.MPrice || 0) }}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="info-note mt-4">
+            <i class="fas fa-info-circle"></i>
+            <p>
+              <strong>Note:</strong>
+              Showing <strong>{{ filteredMedicines.length }}</strong> of
+              <strong>{{ medicines.length }}</strong> total medicines. Prices
+              are subject to change. Please contact our pharmacy for bulk
+              orders, prescriptions, or medical advice.
+            </p>
+            <p
+              *ngIf="categories.length > 0"
+              style="margin-top: 10px; font-size: 0.9rem"
+            >
+              <strong>Categories available:</strong> {{ categories.join(", ") }}
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>

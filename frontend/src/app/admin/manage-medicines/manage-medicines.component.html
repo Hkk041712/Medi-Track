@@ -1,0 +1,649 @@
+<!-- manage-medicines.component.html -->
+
+<div class="medicines-container">
+  <div class="medicines-header">
+    <div class="header-content">
+      <h1><i class="fas fa-pills"></i> Medicine Management</h1>
+      <p>Manage your medicine inventory, add new medicines, update stock, and track availability</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn-primary" (click)="addNewMedicine()">
+        <i class="fas fa-plus-circle"></i> Add New Medicine
+      </button>
+    </div>
+  </div>
+
+  <div class="quick-stats">
+    <div class="stat-card">
+      <div class="stat-icon total">
+        <i class="fas fa-capsules"></i>
+      </div>
+      <div class="stat-info">
+        <h3>{{ formatNumber(stats.totalMedicines) }}</h3>
+        <p>Total Medicines</p>
+      </div>
+    </div>
+    
+    <div class="stat-card">
+      <div class="stat-icon in-stock">
+        <i class="fas fa-check-circle"></i>
+      </div>
+      <div class="stat-info">
+        <h3>{{ formatNumber(stats.inStock) }}</h3>
+        <p>In Stock</p>
+      </div>
+    </div>
+    
+    <div class="stat-card">
+      <div class="stat-icon low-stock">
+        <i class="fas fa-exclamation-triangle"></i>
+      </div>
+      <div class="stat-info">
+        <h3>{{ formatNumber(stats.lowStock) }}</h3>
+        <p>Low Stock</p>
+      </div>
+    </div>
+    
+    <div class="stat-card">
+      <div class="stat-icon out-of-stock">
+        <i class="fas fa-times-circle"></i>
+      </div>
+      <div class="stat-info">
+        <h3>{{ formatNumber(stats.outOfStock) }}</h3>
+        <p>Out of Stock</p>
+      </div>
+    </div>
+    
+    <div class="stat-card">
+      <div class="stat-icon expiring">
+        <i class="fas fa-clock"></i>
+      </div>
+      <div class="stat-info">
+        <h3>{{ formatNumber(stats.expiringSoon) }}</h3>
+        <p>Expiring Soon</p>
+      </div>
+    </div>
+    
+    <div class="stat-card">
+      <div class="stat-icon value">
+        <i class="fas fa-dollar-sign"></i>
+      </div>
+      <div class="stat-info">
+        <h3>{{ formatCurrency(stats.totalValue) }}</h3>
+        <p>Inventory Value</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="search-filters">
+    <div class="search-box">
+      <i class="fas fa-search"></i>
+      <input type="text" 
+             placeholder="Search medicines by name, code, or category..." 
+             [(ngModel)]="searchQuery"
+             (input)="searchMedicines()">
+      <button class="clear-search" *ngIf="searchQuery" (click)="clearSearch()">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    
+    <div class="filter-controls">
+      <select class="filter-select" [(ngModel)]="selectedCategory" (change)="applyFilters()">
+        <option value="">All Categories</option>
+        <option *ngFor="let category of categories" [value]="category">
+          {{ category }}
+        </option>
+      </select>
+      
+      <select class="filter-select" [(ngModel)]="selectedStatus" (change)="applyFilters()">
+        <option value="">All Status</option>
+        <option value="in-stock">In Stock</option>
+        <option value="low-stock">Low Stock</option>
+        <option value="out-of-stock">Out of Stock</option>
+        <option value="expiring">Expiring Soon</option>
+      </select>
+      
+      <button class="btn-filter" (click)="resetFilters()">
+        <i class="fas fa-redo"></i> Reset Filters
+      </button>
+    </div>
+  </div>
+
+  <div class="medicines-table-container">
+    <div class="table-header">
+      <h3><i class="fas fa-list-alt"></i> Medicine Inventory</h3>
+      <div class="table-actions">
+        <span class="records-count">
+          Showing {{ filteredMedicines.length }} of {{ medicines.length }} medicines
+        </span>
+      </div>
+    </div>
+    
+    <div class="table-responsive">
+      <table class="medicines-table">
+        <thead>
+          <tr>
+            <th class="select-col">
+              <input type="checkbox" [(ngModel)]="selectAll" (change)="toggleSelectAll()">
+            </th>
+            <th (click)="sortBy('MCode')" class="sortable">
+              Medicine Code <i class="fas fa-sort"></i>
+            </th>
+            <th (click)="sortBy('MName')" class="sortable">
+              Medicine Name <i class="fas fa-sort"></i>
+            </th>
+            <th (click)="sortBy('MCategory')" class="sortable">
+              Category <i class="fas fa-sort"></i>
+            </th>
+            <th (click)="sortBy('MPrice')" class="sortable">
+              Price <i class="fas fa-sort"></i>
+            </th>
+            <th (click)="sortBy('MStock')" class="sortable">
+              Stock <i class="fas fa-sort"></i>
+            </th>
+            <th>Status</th>
+            <th>Expiry Date</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let medicine of filteredMedicines"
+              [class.selected]="selectedMedicines.has(medicine.MCode)">
+            <td class="select-col">
+              <input type="checkbox" 
+                     [checked]="selectedMedicines.has(medicine.MCode)"
+                     (change)="toggleSelectMedicine(medicine)">
+            </td>
+            <td class="code-cell">
+              <span class="medicine-code">{{ medicine.MCode }}</span>
+            </td>
+            <td class="name-cell">
+              <div class="medicine-name">
+                <strong>{{ medicine.MName }}</strong>
+                <small class="medicine-description" *ngIf="medicine.description">
+                  {{ medicine.description }}
+                </small>
+              </div>
+            </td>
+            <td>
+              <span class="category-badge">{{ medicine.MCategory }}</span>
+            </td>
+            <td class="price-cell">
+              <span class="price">{{ formatCurrency(medicine.MPrice) }}</span>
+              <small class="price-per-unit" *ngIf="medicine.unit">
+                per {{ medicine.unit }}
+              </small>
+            </td>
+            <td class="stock-cell">
+              <div class="stock-info">
+                <span class="stock-quantity" [ngClass]="getStockClass(medicine.MStock)">
+                  {{ medicine.MStock }}
+                </span>
+                <div class="stock-bar" *ngIf="medicine.maxStock">
+                  <div class="stock-fill" [style.width.%]="(medicine.MStock / medicine.maxStock) * 100"
+                       [ngClass]="getStockClass(medicine.MStock)"></div>
+                </div>
+              </div>
+            </td>
+            <td>
+              <span class="status-badge" [ngClass]="getStatusClass(medicine)">
+                {{ getStatusText(medicine) }}
+              </span>
+            </td>
+            <td class="expiry-cell">
+              <span [ngClass]="{'expiry-warning': isExpiringSoon(medicine)}">
+                {{ formatDate(medicine.MEnd_Validation) }}
+              </span>
+              <span class="expiry-days" *ngIf="getDaysUntilExpiry(medicine) > 0">
+                ({{ getDaysUntilExpiry(medicine) }} days)
+              </span>
+            </td>
+            <td class="actions-cell">
+              <div class="action-buttons">
+                <button class="btn-action edit" title="Edit Medicine" (click)="editMedicine(medicine)">
+                  <i class="fas fa-edit"></i>
+                  <span class="btn-text">Edit</span>
+                </button>
+                <button class="btn-action view" title="View Details" (click)="viewMedicine(medicine)">
+                  <i class="fas fa-eye"></i>
+                  <span class="btn-text">View</span>
+                </button>
+                <button class="btn-action stock" title="Update Stock" (click)="updateStock(medicine)">
+                  <i class="fas fa-box"></i>
+                  <span class="btn-text">Stock</span>
+                </button>
+                <button class="btn-action delete" title="Delete" (click)="deleteMedicine(medicine)">
+                  <i class="fas fa-trash"></i>
+                  <span class="btn-text">Delete</span>
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    
+    <div class="no-results" *ngIf="filteredMedicines.length === 0">
+      <i class="fas fa-search"></i>
+      <h4>No medicines found</h4>
+      <p>Try adjusting your search or filters</p>
+      <button class="btn-outline" (click)="resetFilters()">
+        <i class="fas fa-redo"></i> Reset All Filters
+      </button>
+    </div>
+  </div>
+
+  <div class="bulk-actions" *ngIf="selectedMedicines.size > 0">
+    <div class="bulk-info">
+      <i class="fas fa-check-circle"></i>
+      <span>{{ selectedMedicines.size }} medicine(s) selected</span>
+    </div>
+    <div class="bulk-buttons">
+      <button class="btn-bulk update-stock" (click)="bulkUpdateStock()">
+        <i class="fas fa-box"></i> Update Stock
+      </button>
+      <button class="btn-bulk change-status" (click)="bulkChangeStatus()">
+        <i class="fas fa-exchange-alt"></i> Change Status
+      </button>
+      <button class="btn-bulk delete-selected" (click)="deleteSelected()">
+        <i class="fas fa-trash"></i> Delete Selected
+      </button>
+      <button class="btn-bulk clear-selection" (click)="clearSelection()">
+        <i class="fas fa-times"></i> Clear Selection
+      </button>
+    </div>
+  </div>
+
+  <div class="quick-actions-panel">
+    <div class="panel-header">
+      <h4><i class="fas fa-bolt"></i> Quick Actions</h4>
+    </div>
+    <div class="panel-content">
+      <div class="quick-action" (click)="addNewMedicine()">
+        <div class="action-icon add">
+          <i class="fas fa-plus"></i>
+        </div>
+        <div class="action-info">
+          <h5>Add New Medicine</h5>
+          <p>Add a new medicine to inventory</p>
+        </div>
+      </div>
+      
+      <div class="quick-action" (click)="restockLowStock()">
+        <div class="action-icon restock">
+          <i class="fas fa-arrow-up"></i>
+        </div>
+        <div class="action-info">
+          <h5>Restock Low Items</h5>
+          <p>View and restock low stock medicines</p>
+        </div>
+      </div>
+      
+      <div class="quick-action" (click)="checkExpiring()">
+        <div class="action-icon expiry">
+          <i class="fas fa-clock"></i>
+        </div>
+        <div class="action-info">
+          <h5>Check Expiry Dates</h5>
+          <p>View medicines expiring soon</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="category-distribution">
+    <div class="section-header">
+      <h3><i class="fas fa-chart-pie"></i> Category Distribution</h3>
+      <button class="btn-outline" (click)="refreshCategories()">
+        <i class="fas fa-sync-alt"></i> Refresh
+      </button>
+    </div>
+    <div class="distribution-chart">
+      <div class="chart-container">
+        <div class="pie-chart">
+          <div class="chart-legend">
+            <div *ngFor="let category of categoryStats" class="legend-item">
+              <span class="legend-color" [style.background]="category.color"></span>
+              <span class="legend-label">{{ category.name }}</span>
+              <span class="legend-value">{{ category.count }} ({{ category.percentage }}%)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" *ngIf="showAddModal">
+  <div class="modal-backdrop" (click)="closeAddModal()"></div>
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3><i class="fas fa-plus-circle"></i> Add New Medicine</h3>
+      <button class="close-btn" (click)="closeAddModal()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <form (ngSubmit)="createMedicine()">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Medicine Code <span class="required">*</span></label>
+            <input type="text" class="form-control" [(ngModel)]="medicineForm.MCode" name="MCode" required>
+          </div>
+          <div class="form-group">
+            <label>Medicine Name <span class="required">*</span></label>
+            <input type="text" class="form-control" [(ngModel)]="medicineForm.MName" name="MName" required>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Category <span class="required">*</span></label>
+            <select class="form-control" [(ngModel)]="medicineForm.MCategory" name="MCategory" required>
+              <option value="">Select Category</option>
+              <option *ngFor="let cat of predefinedCategories" [value]="cat">{{ cat }}</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Unit</label>
+            <input type="text" class="form-control" [(ngModel)]="medicineForm.unit" name="unit" placeholder="e.g., tablet, capsule">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Price ($) <span class="required">*</span></label>
+            <input type="number" step="0.01" min="0" class="form-control" [(ngModel)]="medicineForm.MPrice" name="MPrice" required>
+          </div>
+          <div class="form-group">
+            <label>Initial Stock <span class="required">*</span></label>
+            <input type="number" min="0" class="form-control" [(ngModel)]="medicineForm.MStock" name="MStock" required>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Start Validation Date</label>
+            <input type="date" class="form-control" [(ngModel)]="medicineForm.MStart_Validation" name="MStart_Validation">
+          </div>
+          <div class="form-group">
+            <label>End Validation Date</label>
+            <input type="date" class="form-control" [(ngModel)]="medicineForm.MEnd_Validation" name="MEnd_Validation">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Description</label>
+          <textarea class="form-control" [(ngModel)]="medicineForm.description" name="description" rows="3"></textarea>
+        </div>
+
+        <div class="form-group">
+          <label class="checkbox-label">
+            <input type="checkbox" [(ngModel)]="medicineForm.MAvailability" name="MAvailability">
+            Available for sale
+          </label>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" (click)="closeAddModal()">Cancel</button>
+          <button type="submit" class="btn-primary">Create Medicine</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="modal" *ngIf="showEditModal">
+  <div class="modal-backdrop" (click)="closeEditModal()"></div>
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3><i class="fas fa-edit"></i> Edit Medicine</h3>
+      <button class="close-btn" (click)="closeEditModal()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <form (ngSubmit)="updateMedicine()" *ngIf="currentMedicine">
+        <div class="form-group">
+          <label>Medicine Code</label>
+          <input type="text" class="form-control" [value]="currentMedicine.MCode" disabled readonly>
+          <small class="text-muted">Code cannot be changed</small>
+        </div>
+
+        <div class="form-group">
+          <label>Medicine Name <span class="required">*</span></label>
+          <input type="text" class="form-control" [(ngModel)]="currentMedicine.MName" name="MName" required>
+        </div>
+
+        <div class="form-group">
+          <label>Category <span class="required">*</span></label>
+          <select class="form-control" [(ngModel)]="currentMedicine.MCategory" name="MCategory" required>
+            <option value="">Select Category</option>
+            <option *ngFor="let cat of predefinedCategories" [value]="cat">{{ cat }}</option>
+          </select>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Price ($) <span class="required">*</span></label>
+            <input type="number" step="0.01" min="0" class="form-control" [(ngModel)]="currentMedicine.MPrice" name="MPrice" required>
+          </div>
+          <div class="form-group">
+            <label>Unit</label>
+            <input type="text" class="form-control" [(ngModel)]="currentMedicine.unit" name="unit">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Start Validation Date</label>
+            <input type="date" class="form-control" [(ngModel)]="currentMedicine.MStart_Validation" name="MStart_Validation">
+          </div>
+          <div class="form-group">
+            <label>End Validation Date</label>
+            <input type="date" class="form-control" [(ngModel)]="currentMedicine.MEnd_Validation" name="MEnd_Validation">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Description</label>
+          <textarea class="form-control" [(ngModel)]="currentMedicine.description" name="description" rows="3"></textarea>
+        </div>
+
+        <div class="form-group">
+          <label class="checkbox-label">
+            <input type="checkbox" [(ngModel)]="currentMedicine.MAvailability" name="MAvailability">
+            Available for sale
+          </label>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" (click)="closeEditModal()">Cancel</button>
+          <button type="submit" class="btn-primary">Update Medicine</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="modal" *ngIf="showViewModal">
+  <div class="modal-backdrop" (click)="closeViewModal()"></div>
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3><i class="fas fa-eye"></i> Medicine Details</h3>
+      <button class="close-btn" (click)="closeViewModal()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="details-container" *ngIf="currentMedicine">
+        <div class="detail-row">
+          <div class="detail-label">Medicine Code:</div>
+          <div class="detail-value">{{ currentMedicine.MCode }}</div>
+        </div>
+        <div class="detail-row">
+          <div class="detail-label">Medicine Name:</div>
+          <div class="detail-value">{{ currentMedicine.MName }}</div>
+        </div>
+        <div class="detail-row">
+          <div class="detail-label">Category:</div>
+          <div class="detail-value">
+            <span class="category-badge">{{ currentMedicine.MCategory }}</span>
+          </div>
+        </div>
+        <div class="detail-row">
+          <div class="detail-label">Price:</div>
+          <div class="detail-value">{{ formatCurrency(currentMedicine.MPrice) }}</div>
+        </div>
+        <div class="detail-row">
+          <div class="detail-label">Current Stock:</div>
+          <div class="detail-value">
+            <span [ngClass]="getStockClass(currentMedicine.MStock)">
+              {{ currentMedicine.MStock }} {{ currentMedicine.unit || 'units' }}
+            </span>
+          </div>
+        </div>
+        <div class="detail-row">
+          <div class="detail-label">Status:</div>
+          <div class="detail-value">
+            <span class="status-badge" [ngClass]="getStatusClass(currentMedicine)">
+              {{ getStatusText(currentMedicine) }}
+            </span>
+          </div>
+        </div>
+        <div class="detail-row">
+          <div class="detail-label">Availability:</div>
+          <div class="detail-value">
+            <span [class.text-success]="currentMedicine.MAvailability" [class.text-danger]="!currentMedicine.MAvailability">
+              <i class="fas" [class.fa-check-circle]="currentMedicine.MAvailability" [class.fa-times-circle]="!currentMedicine.MAvailability"></i>
+              {{ currentMedicine.MAvailability ? 'Available' : 'Unavailable' }}
+            </span>
+          </div>
+        </div>
+        <div class="detail-row">
+          <div class="detail-label">Validation Period:</div>
+          <div class="detail-value">
+            {{ formatDate(currentMedicine.MStart_Validation) }} - {{ formatDate(currentMedicine.MEnd_Validation) }}
+          </div>
+        </div>
+        <div class="detail-row" *ngIf="currentMedicine.description">
+          <div class="detail-label">Description:</div>
+          <div class="detail-value">{{ currentMedicine.description }}</div>
+        </div>
+        <div class="detail-row" *ngIf="currentMedicine.unit">
+          <div class="detail-label">Unit:</div>
+          <div class="detail-value">{{ currentMedicine.unit }}</div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" (click)="closeViewModal()">Close</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" *ngIf="showStockModal">
+  <div class="modal-backdrop" (click)="closeStockModal()"></div>
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3><i class="fas fa-box"></i> Update Stock</h3>
+      <button class="close-btn" (click)="closeStockModal()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="current-stock-info" *ngIf="currentMedicine">
+        <p><strong>Medicine:</strong> {{ currentMedicine.MName }}</p>
+        <p><strong>Current Stock:</strong> 
+          <span [ngClass]="getStockClass(currentMedicine.MStock)">{{ currentMedicine.MStock }}</span>
+        </p>
+      </div>
+      
+      <form (ngSubmit)="updateMedicineStock()">
+        <div class="form-group">
+          <label>Action <span class="required">*</span></label>
+          <select class="form-control" [(ngModel)]="stockForm.action" name="action">
+            <option value="set">Set to exact quantity</option>
+            <option value="add">Add to existing stock</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Stock Quantity <span class="required">*</span></label>
+          <input type="number" min="0" class="form-control" [(ngModel)]="stockForm.stock" name="stock" required>
+          <small class="text-muted" *ngIf="stockForm.action === 'add'">
+            This quantity will be added to current stock
+          </small>
+          <small class="text-muted" *ngIf="stockForm.action === 'set'">
+            Stock will be set to this exact quantity
+          </small>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" (click)="closeStockModal()">Cancel</button>
+          <button type="submit" class="btn-primary">Update Stock</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="modal" *ngIf="showBulkStockModal">
+  <div class="modal-backdrop" (click)="closeBulkStockModal()"></div>
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3><i class="fas fa-boxes"></i> Bulk Update Stock</h3>
+      <button class="close-btn" (click)="closeBulkStockModal()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="bulk-info">
+        <p><i class="fas fa-info-circle"></i> Updating {{ selectedMedicines.size }} selected medicine(s)</p>
+      </div>
+      
+      <form (ngSubmit)="bulkUpdateStockSubmit()">
+        <div class="form-group">
+          <label>Action <span class="required">*</span></label>
+          <select class="form-control" [(ngModel)]="bulkStockForm.action" name="action">
+            <option value="add">Add to existing stock</option>
+            <option value="set">Set to exact quantity</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Stock Quantity <span class="required">*</span></label>
+          <input type="number" min="0" class="form-control" [(ngModel)]="bulkStockForm.stock" name="stock" required>
+          <small class="text-muted">
+            {{ bulkStockForm.action === 'add' ? 'This quantity will be added to all selected medicines' : 'All selected medicines will be set to this quantity' }}
+          </small>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" (click)="closeBulkStockModal()">Cancel</button>
+          <button type="submit" class="btn-primary">Update All</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="modal" *ngIf="showBulkStatusModal">
+  <div class="modal-backdrop" (click)="closeBulkStatusModal()"></div>
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3><i class="fas fa-exchange-alt"></i> Bulk Update Status</h3>
+      <button class="close-btn" (click)="closeBulkStatusModal()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="bulk-info">
+        <p><i class="fas fa-info-circle"></i> Updating {{ selectedMedicines.size }} selected medicine(s)</p>
+      </div>
+      
+      <form (ngSubmit)="bulkUpdateStatusSubmit()">
+        <div class="form-group">
+          <label>Availability Status <span class="required">*</span></label>
+          <select class="form-control" [(ngModel)]="bulkStatusForm.availability" name="availability">
+            <option [value]="true">Available</option>
+            <option [value]="false">Unavailable</option>
+          </select>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" (click)="closeBulkStatusModal()">Cancel</button>
+          <button type="submit" class="btn-primary">Update Status</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

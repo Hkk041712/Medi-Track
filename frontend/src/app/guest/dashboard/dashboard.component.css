@@ -1,0 +1,727 @@
+:host {
+    display: block;
+    min-height: 100vh;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.97)),
+                url('https://images.pexels.com/photos/3873148/pexels-photo-3873148.jpeg?auto=compress&cs=tinysrgb&w=1920');
+    background-size: cover;
+    background-attachment: fixed;
+    background-position: center;
+}
+
+
+.meditrack-navbar {
+    background: rgba(102, 126, 234, 0.95);
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
+    box-shadow: 0 4px 30px rgba(0, 0, 0, 0.2);
+    padding: 0.8rem 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    z-index: 1030;
+}
+
+.nav-container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 20px;
+}
+
+.navbar-brand {
+    font-size: 1.8rem;
+    font-weight: 800;
+    color: white;
+    background: linear-gradient(135deg, #ffffff 0%, #e6e6e6 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-decoration: none;
+}
+
+.nav-list {
+    display: flex;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    align-items: center;
+}
+
+.nav-item {
+    margin: 0 8px;
+}
+
+.nav-link {
+    color: rgba(255, 255, 255, 0.95);
+    font-weight: 600;
+    padding: 10px 20px;
+    border-radius: 25px;
+    text-decoration: none;
+    display: block;
+}
+
+.nav-link:hover {
+    color: white;
+    background-color: rgba(255, 255, 255, 0.25);
+}
+
+.nav-link.active {
+    background: rgba(255, 255, 255, 0.2);
+    color: white;
+}
+
+main {
+    padding-top: 76px;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 20px;
+}
+
+.py-5 {
+    padding: 3rem 0;
+}
+
+
+.hero-section {
+    background: rgba(255, 255, 255, 0.88);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    padding: 120px 0 100px;
+    border-radius: 25px;
+    margin: 30px auto;
+    box-shadow: 0 25px 50px rgba(102, 126, 234, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    max-width: 1200px;
+}
+
+.row {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 0 -15px;
+}
+
+.col-lg-10 {
+    flex: 0 0 83.33333%;
+    max-width: 83.33333%;
+    padding: 0 15px;
+}
+
+.text-center {
+    text-align: center;
+}
+
+.hero-title {
+    color: #2c3e50;
+    font-size: 3.2rem;
+    font-weight: 800;
+    margin-bottom: 1.5rem;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.hero-description {
+    font-size: 1.25rem;
+    line-height: 1.8;
+    color: #34495e;
+    max-width: 800px;
+    margin: 0 auto 2rem;
+    font-weight: 500;
+}
+
+.g-4 {
+    gap: 1.5rem;
+}
+
+.col-md-4 {
+    flex: 0 0 33.33333%;
+    max-width: 33.33333%;
+    padding: 0 15px;
+}
+
+.feature-card {
+    background: rgba(255, 255, 255, 0.85);
+    border-radius: 20px;
+    padding: 35px 30px;
+    height: 100%;
+    transition: all 0.4s ease;
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.08);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+}
+
+.feature-card:hover {
+    transform: translateY(-15px);
+    box-shadow: 0 30px 60px rgba(102, 126, 234, 0.25);
+    background: rgba(255, 255, 255, 0.95);
+}
+
+.feature-icon {
+    font-size: 3.2rem;
+    margin-bottom: 1.5rem;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.feature-title {
+    color: #2c3e50;
+    font-weight: 700;
+    margin-bottom: 1rem;
+    font-size: 1.5rem;
+}
+
+.feature-card p {
+    color: #5d6d7e;
+    line-height: 1.7;
+    font-size: 1.05rem;
+    margin: 0;
+}
+
+
+.medicines-section {
+    padding: 100px 0;
+}
+
+.section-title {
+    color: #2c3e50;
+    font-size: 2.8rem;
+    font-weight: 800;
+    margin-bottom: 3.5rem;
+    text-align: center;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+
+.category-filter {
+    background: rgba(255, 255, 255, 0.9);
+    border-radius: 20px;
+    padding: 25px 30px;
+    margin-bottom: 40px;
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+    border: 1px solid rgba(102, 126, 234, 0.2);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+}
+
+.filter-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 25px;
+    flex-wrap: wrap;
+}
+
+.filter-label {
+    font-weight: 700;
+    color: #2c3e50;
+    font-size: 1.3rem;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.filter-label i {
+    color: #667eea;
+    font-size: 1.5rem;
+}
+
+.category-select {
+    padding: 14px 30px;
+    border-radius: 30px;
+    border: 2px solid rgba(102, 126, 234, 0.3);
+    background: rgba(255, 255, 255, 0.95);
+    color: #2c3e50;
+    font-weight: 600;
+    font-size: 1.15rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    min-width: 250px;
+    appearance: none;
+    background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23667eea' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+    background-repeat: no-repeat;
+    background-position: right 20px center;
+    background-size: 16px;
+    padding-right: 50px;
+}
+
+.category-select:focus {
+    outline: none;
+    border-color: #667eea;
+    box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+}
+
+.category-select:hover {
+    border-color: #667eea;
+    background: rgba(102, 126, 234, 0.05);
+}
+
+
+.medicine-table-container {
+    background: rgba(255, 255, 255, 0.9);
+    border-radius: 30px;
+    padding: 50px;
+    box-shadow: 0 30px 60px rgba(0, 0, 0, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+}
+
+.medicine-table {
+    width: 100%;
+    border-collapse: collapse;
+    border-spacing: 0;
+}
+
+.medicine-table thead {
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.95) 0%, rgba(118, 75, 162, 0.95) 100%);
+    color: white;
+    border-radius: 20px 20px 0 0;
+    overflow: hidden;
+}
+
+.medicine-table th {
+    padding: 25px 30px;
+    font-weight: 700;
+    text-align: left;
+    font-size: 1.15rem;
+}
+
+.medicine-table tbody tr {
+    border-bottom: 1px solid rgba(220, 220, 220, 0.6);
+}
+
+.medicine-table tbody tr:hover {
+    background: rgba(102, 126, 234, 0.1);
+}
+
+.medicine-table td {
+    padding: 22px 30px;
+    color: #34495e;
+    font-weight: 500;
+    font-size: 1.1rem;
+}
+
+.medicine-code {
+    font-family: 'Courier New', monospace;
+    font-weight: 600;
+    color: #5d6d7e;
+    font-size: 1rem;
+}
+
+.medicine-name {
+    font-weight: 700;
+    color: #2c3e50;
+    font-size: 1.15rem;
+}
+
+.medicine-category {
+    font-weight: 600;
+}
+
+.category-badge {
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+    color: #667eea;
+    padding: 8px 18px;
+    border-radius: 25px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    border: 1px solid rgba(102, 126, 234, 0.2);
+    display: inline-block;
+}
+
+.medicine-stock {
+    font-weight: 700;
+    font-size: 1.1rem;
+    text-align: center;
+}
+
+.stock-high {
+    color: #27ae60;
+    background: rgba(39, 174, 96, 0.1);
+    padding: 8px 15px;
+    border-radius: 20px;
+    display: inline-block;
+    min-width: 60px;
+}
+
+.stock-medium {
+    color: #f39c12;
+    background: rgba(243, 156, 18, 0.1);
+    padding: 8px 15px;
+    border-radius: 20px;
+    display: inline-block;
+    min-width: 60px;
+}
+
+.stock-low {
+    color: #e74c3c;
+    background: rgba(231, 76, 60, 0.1);
+    padding: 8px 15px;
+    border-radius: 20px;
+    display: inline-block;
+    min-width: 60px;
+}
+
+.stock-low i {
+    font-size: 0.9rem;
+    margin-left: 5px;
+}
+
+.medicine-price {
+    color: #667eea;
+    font-weight: 800;
+    font-size: 1.3rem;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-align: right;
+}
+
+.medicine-table th:nth-child(1),
+.medicine-table td:nth-child(1) {
+    width: 15%;
+}
+
+.medicine-table th:nth-child(2),
+.medicine-table td:nth-child(2) {
+    width: 35%;
+}
+
+.medicine-table th:nth-child(3),
+.medicine-table td:nth-child(3) {
+    width: 20%;
+}
+
+.medicine-table th:nth-child(4),
+.medicine-table td:nth-child(4) {
+    width: 15%;
+}
+
+.medicine-table th:nth-child(5),
+.medicine-table td:nth-child(5) {
+    width: 15%;
+}
+
+.loading-spinner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 60px;
+    color: #667eea;
+}
+
+.spinner {
+    border: 4px solid rgba(102, 126, 234, 0.1);
+    border-left-color: #667eea;
+    border-radius: 50%;
+    width: 50px;
+    height: 50px;
+    animation: spin 1s linear infinite;
+    margin-bottom: 20px;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+
+.error-message {
+    text-align: center;
+    padding: 60px;
+    color: #e74c3c;
+}
+
+.error-message i {
+    font-size: 3rem;
+    margin-bottom: 20px;
+    display: block;
+}
+
+.error-message p {
+    font-size: 1.2rem;
+    font-weight: 600;
+}
+
+
+.login-btn {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border: none;
+    padding: 12px 35px;
+    border-radius: 30px;
+    font-weight: 700;
+    box-shadow: 0 6px 25px rgba(102, 126, 234, 0.4);
+    cursor: pointer;
+    font-size: 1rem;
+    text-decoration: none;
+    display: inline-block;
+    transition: all 0.3s ease;
+}
+
+.login-btn:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 35px rgba(102, 126, 234, 0.6);
+}
+
+
+.info-note {
+    background: rgba(102, 126, 234, 0.12);
+    border-left: 5px solid #667eea;
+    padding: 25px 30px;
+    border-radius: 15px;
+    margin-top: 40px;
+    border: 1px solid rgba(102, 126, 234, 0.2);
+    display: flex;
+    align-items: center;
+}
+
+.info-note i {
+    color: #667eea;
+    font-size: 1.4rem;
+    margin-right: 15px;
+    flex-shrink: 0;
+}
+
+.info-note p {
+    color: #34495e;
+    font-size: 1.1rem;
+    font-weight: 500;
+    margin: 0;
+}
+
+.justify-content-center {
+    justify-content: center;
+}
+
+
+.mb-5 {
+    margin-bottom: 3rem;
+}
+
+.mt-4 {
+    margin-top: 1.5rem;
+}
+
+
+.table-responsive {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+
+@media (max-width: 768px) {
+    :host {
+        background-attachment: scroll;
+    }
+    
+    .hero-title {
+        font-size: 2.4rem;
+    }
+    
+    .hero-section {
+        padding: 100px 20px 80px;
+        margin: 20px 15px;
+        border-radius: 20px;
+    }
+    
+    .col-md-4 {
+        flex: 0 0 100%;
+        max-width: 100%;
+    }
+    
+    .feature-card {
+        padding: 25px 20px;
+        margin-bottom: 25px;
+    }
+    
+    .section-title {
+        font-size: 2.2rem;
+    }
+    
+    .category-filter {
+        padding: 20px;
+        margin: 0 15px 30px;
+        border-radius: 15px;
+    }
+    
+    .filter-container {
+        flex-direction: column;
+        gap: 15px;
+        align-items: stretch;
+    }
+    
+    .filter-label {
+        justify-content: center;
+        font-size: 1.2rem;
+    }
+    
+    .category-select {
+        width: 100%;
+        min-width: unset;
+        padding: 12px 20px;
+        font-size: 1.05rem;
+    }
+    
+    .medicine-table-container {
+        padding: 25px;
+        margin: 0 15px;
+        border-radius: 20px;
+    }
+    
+    .medicine-table th,
+    .medicine-table td {
+        padding: 15px 20px;
+        font-size: 1rem;
+    }
+    
+    .medicine-table th:nth-child(1),
+    .medicine-table td:nth-child(1) {
+        width: 20%;
+    }
+    
+    .medicine-table th:nth-child(2),
+    .medicine-table td:nth-child(2) {
+        width: 30%;
+    }
+    
+    .medicine-table th:nth-child(3),
+    .medicine-table td:nth-child(3) {
+        width: 25%;
+    }
+    
+    .medicine-table th:nth-child(4),
+    .medicine-table td:nth-child(4) {
+        width: 15%;
+    }
+    
+    .medicine-table th:nth-child(5),
+    .medicine-table td:nth-child(5) {
+        width: 10%;
+    }
+    
+    .nav-link {
+        padding: 8px 16px;
+        margin: 0 5px;
+    }
+    
+    .login-btn {
+        padding: 10px 25px;
+        font-size: 0.95rem;
+    }
+    
+    .nav-list {
+        flex-direction: column;
+        align-items: flex-start;
+        margin-top: 1rem;
+    }
+    
+    .nav-item {
+        margin: 5px 0;
+    }
+    
+    .nav-container {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    
+    .category-badge {
+        padding: 6px 12px;
+        font-size: 0.85rem;
+    }
+    
+    .stock-high,
+    .stock-medium,
+    .stock-low {
+        padding: 6px 10px;
+        font-size: 0.9rem;
+        min-width: 50px;
+    }
+}
+
+@media (max-width: 992px) {
+    .col-md-4 {
+        flex: 0 0 50%;
+        max-width: 50%;
+    }
+}
+
+@media (max-width: 576px) {
+    .col-md-4 {
+        flex: 0 0 100%;
+        max-width: 100%;
+    }
+    
+    .medicine-table {
+        display: block;
+    }
+    
+    .medicine-table thead {
+        display: none;
+    }
+    
+    .medicine-table tbody,
+    .medicine-table tr,
+    .medicine-table td {
+        display: block;
+        width: 100%;
+    }
+    
+    .medicine-table tr {
+        margin-bottom: 20px;
+        border-bottom: 2px solid rgba(102, 126, 234, 0.2);
+        padding-bottom: 15px;
+        position: relative;
+        background: rgba(255, 255, 255, 0.9);
+        border-radius: 15px;
+        padding: 20px;
+    }
+    
+    .medicine-table td {
+        padding: 10px 0;
+        border: none;
+        position: relative;
+        padding-left: 40%;
+        text-align: left !important;
+    }
+    
+    .medicine-table td:before {
+        content: attr(data-label);
+        position: absolute;
+        left: 0;
+        width: 35%;
+        padding-right: 10px;
+        font-weight: 700;
+        color: #2c3e50;
+        font-size: 0.9rem;
+    }
+    
+    .medicine-code {
+        font-size: 0.9rem;
+    }
+    
+    .medicine-name {
+        font-size: 1.1rem;
+        font-weight: 700;
+    }
+    
+    .medicine-price {
+        font-size: 1.2rem;
+    }
+}

@@ -1,0 +1,115 @@
+<div class="reports-container">
+  <!-- Header Section -->
+  <div class="reports-header">
+    <div class="header-content">
+      <h1><i class="fas fa-chart-line"></i> Monthly Reports</h1>
+      <p>Generate and analyze monthly sales, inventory, and user reports</p>
+    </div>
+    <div class="header-actions">
+      <!-- Removed PDF and Excel buttons -->
+    </div>
+  </div>
+
+  <!-- Reports Grid -->
+  <div class="reports-grid">
+    <!-- Sales Report Card -->
+    <div class="report-card sales-report">
+      <div class="report-card-header">
+        <i class="fas fa-shopping-cart"></i>
+        <h3>Sales Report</h3>
+        <span class="report-badge">Monthly</span>
+      </div>
+      <div class="report-card-content">
+        <div class="report-stat">
+          <span class="stat-label">Total Revenue</span>
+          <span class="stat-value">{{ formatCurrency(stats.totalRevenue) }}</span>
+        </div>
+        <div class="report-stat">
+          <span class="stat-label">Orders Completed</span>
+          <span class="stat-value">{{ stats.completedOrders }}</span>
+        </div>
+        <div class="report-stat">
+          <span class="stat-label">Average Order Value</span>
+          <span class="stat-value">{{ formatCurrency(stats.averageOrderValue) }}</span>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- Inventory Report Card -->
+    <div class="report-card inventory-report">
+      <div class="report-card-header">
+        <i class="fas fa-boxes"></i>
+        <h3>Inventory Report</h3>
+        <span class="report-badge">Monthly</span>
+      </div>
+      <div class="report-card-content">
+        <div class="report-stat">
+          <span class="stat-label">Total Medicines</span>
+          <span class="stat-value">{{ stats.totalMedicines }}</span>
+        </div>
+        <div class="report-stat">
+          <span class="stat-label">Low Stock Items</span>
+          <span class="stat-value warning">{{ stats.lowStockItems }}</span>
+        </div>
+        <div class="report-stat">
+          <span class="stat-label">Out of Stock</span>
+          <span class="stat-value danger">{{ stats.outOfStockItems }}</span>
+        </div>
+        <div class="report-stat">
+          <span class="stat-label">Inventory Value</span>
+          <span class="stat-value">{{ formatCurrency(stats.inventoryValue) }}</span>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- User Report Card -->
+    <div class="report-card user-report">
+      <div class="report-card-header">
+        <i class="fas fa-users"></i>
+        <h3>User Report</h3>
+        <span class="report-badge">Monthly</span>
+      </div>
+      <div class="report-card-content">
+        <div class="report-stat">
+          <span class="stat-label">New Users</span>
+          <span class="stat-value">{{ stats.newUsers }}</span>
+        </div>
+        <div class="report-stat">
+          <span class="stat-label">Active Users</span>
+          <span class="stat-value">{{ stats.activeUsers }}</span>
+        </div>
+        <div class="report-stat">
+          <span class="stat-label">Total Orders</span>
+          <span class="stat-value">{{ stats.totalOrders }}</span>
+        </div>
+   
+      </div>
+
+    </div>
+
+    <!-- Revenue Trends Card -->
+    <div class="report-card trends-report">
+      <div class="report-card-header">
+        <i class="fas fa-chart-line"></i>
+        <h3>Revenue Trends</h3>
+        <span class="report-badge">Last 6 Months</span>
+      </div>
+      <div class="report-card-content">
+        <div class="trends-chart">
+          <div class="month-trend" *ngFor="let month of revenueTrends">
+            <div class="month-name">{{ month.month }}</div>
+            <div class="trend-bar">
+              <div class="bar-fill" [style.height.%]="month.revenue / maxRevenue * 100"></div>
+            </div>
+            <div class="month-revenue">{{ formatCurrency(month.revenue) }}</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>

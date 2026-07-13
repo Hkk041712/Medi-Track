@@ -1,0 +1,312 @@
+<div class="stats-container">
+  <div class="stats-header">
+    <h2>User Order Statistics</h2>
+    <div class="tab-nav">
+      <button 
+        class="tab-btn" 
+        [class.active]="activeTab === 'summary'"
+        (click)="activeTab = 'summary'">
+        Summary
+      </button>
+      <button 
+        class="tab-btn" 
+        [class.active]="activeTab === 'list'"
+        (click)="activeTab = 'list'">
+        User List
+      </button>
+    </div>
+  </div>
+
+  <div *ngIf="loading" class="loading-container">
+    <div class="spinner"></div>
+    <p>Loading statistics...</p>
+  </div>
+
+  <div *ngIf="error" class="alert alert-danger">
+    {{ error }}
+  </div>
+
+  <div *ngIf="!loading && activeTab === 'summary' && summaryStats">
+    <div class="stats-grid">
+      <div class="stat-card primary">
+        <h5>Total Users</h5>
+        <h2>{{ summaryStats.user_stats.total_users }}</h2>
+        <small>{{ summaryStats.user_stats.users_with_orders }} have ordered</small>
+      </div>
+      <div class="stat-card success">
+        <h5>Total Orders</h5>
+        <h2>{{ summaryStats.order_stats.total_orders }}</h2>
+        <small>{{ summaryStats.order_stats.total_revenue | currency }}</small>
+      </div>
+      <div class="stat-card info">
+        <h5>Conversion Rate</h5>
+        <h2>{{ summaryStats.user_stats.conversion_rate }}%</h2>
+        <small>{{ summaryStats.user_stats.monthly_active_users }} active this month</small>
+      </div>
+      <div class="stat-card warning">
+        <h5>Avg Order Value</h5>
+        <h2>{{ summaryStats.order_stats.avg_order_value | currency }}</h2>
+        <small>{{ summaryStats.order_stats.avg_orders_per_user }} orders/user</small>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h4>Top Customers by Spending</h4>
+      </div>
+      <div class="card-body">
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Customer</th>
+                <th>Email</th>
+                <th>Orders</th>
+                <th>Total Spent</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let customer of summaryStats.top_customers">
+                <td>{{ customer.name }}</td>
+                <td>{{ customer.email }}</td>
+                <td>{{ customer.order_count }}</td>
+                <td class="text-success">{{ customer.total_spent | currency }}</td>
+                <td>
+                  <button 
+                    class="btn btn-sm btn-outline-primary"
+                    (click)="loadUserDetails(customer.id)">
+                    View Details
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="!loading && activeTab === 'list'">
+    <div class="card">
+      <div class="card-body">
+        <div class="filter-bar">
+          <div class="filter-row">
+            <div class="filter-group">
+              <label>Search</label>
+              <input 
+                type="text" 
+                placeholder="Name or email..."
+                [(ngModel)]="searchTerm"
+                (input)="onSearchChange()">
+            </div>
+            <div class="filter-group">
+              <label>Role</label>
+              <select [(ngModel)]="roleFilter" (change)="onRoleChange()">
+                <option value="all">All Roles</option>
+                <option value="0">Customers</option>
+                <option value="1">Admins</option>
+              </select>
+            </div>
+            <div class="filter-group">
+              <label>Sort By</label>
+              <select [(ngModel)]="sortBy" (change)="loadUsers()">
+                <option value="total_spent">Total Spent</option>
+                <option value="total_orders">Total Orders</option>
+                <option value="name">Name</option>
+                <option value="registered_at">Registration Date</option>
+                <option value="last_order">Last Order</option>
+              </select>
+            </div>
+            <div class="filter-actions">
+              <button class="btn btn-secondary" (click)="resetFilters()">
+                Reset
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h4>Users ({{ getFilteredCount() }} of {{ getTotalCount() }})</h4>
+      </div>
+      <div class="card-body">
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th (click)="sort('name')">
+                  User {{ getSortIcon('name') }}
+                </th>
+                <th (click)="sort('total_orders')">
+                  Orders {{ getSortIcon('total_orders') }}
+                </th>
+                <th (click)="sort('total_spent')">
+                  Total Spent {{ getSortIcon('total_spent') }}
+                </th>
+                <th>Status Breakdown</th>
+                <th (click)="sort('last_order')">
+                  Last Order {{ getSortIcon('last_order') }}
+                </th>
+                <th (click)="sort('registered_at')">
+                  Registered {{ getSortIcon('registered_at') }}
+                </th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let user of filteredUsers">
+                <td>
+                  <div>{{ user.name }}</div>
+                  <div class="text-muted">{{ user.email }}</div>
+                  <span class="badge" [class.badge-info]="user.role === '1'" [class.badge-secondary]="user.role === '0'">
+                    {{ user.role_name }}
+                  </span>
+                </td>
+                <td>
+                  <strong>{{ user.order_stats.total_orders }}</strong>
+                </td>
+                <td>
+                  <strong class="text-success">{{ formatCurrency(user.order_stats.total_spent) }}</strong>
+                </td>
+                <td>
+                  <div class="badge-group">
+                    <span class="badge badge-warning" *ngIf="user.order_stats.pending_orders > 0" title="Pending">
+                      P:{{ user.order_stats.pending_orders }}
+                    </span>
+                    <span class="badge badge-info" *ngIf="user.order_stats.processing_orders > 0" title="Processing">
+                      Pr:{{ user.order_stats.processing_orders }}
+                    </span>
+                    <span class="badge badge-success" *ngIf="user.order_stats.completed_orders > 0" title="Completed">
+                      C:{{ user.order_stats.completed_orders }}
+                    </span>
+                    <span class="badge badge-danger" *ngIf="user.order_stats.cancelled_orders > 0" title="Cancelled">
+                      X:{{ user.order_stats.cancelled_orders }}
+                    </span>
+                    <span *ngIf="user.order_stats.total_orders === 0" class="text-muted">No orders</span>
+                  </div>
+                </td>
+                <td>{{ formatDate(user.last_order) }}</td>
+                <td>{{ formatDate(user.registered_at) }}</td>
+                <td>
+                  <button 
+                    class="btn btn-sm btn-outline-primary"
+                    (click)="loadUserDetails(user.id)">
+                    View Details
+                  </button>
+                </td>
+              </tr>
+              <tr *ngIf="filteredUsers.length === 0">
+                <td colspan="7" class="text-center py-4">
+                  No users found matching your filters
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="activeTab === 'details' && selectedUser">
+    <button class="back-btn" (click)="backToList()">
+      ← Back to User List
+    </button>
+
+    <div class="card">
+      <div class="card-header">
+        <h3>{{ selectedUser.name }} - Order Details</h3>
+      </div>
+      <div class="card-body">
+        <div class="user-info-row">
+          <div class="user-info-item">
+            <strong>Email:</strong>
+            <span>{{ selectedUser.email }}</span>
+          </div>
+          <div class="user-info-item">
+            <strong>Role:</strong>
+            <span class="badge" [class.badge-info]="selectedUser.role === '1'" [class.badge-secondary]="selectedUser.role === '0'">
+              {{ selectedUser.role_name }}
+            </span>
+          </div>
+          <div class="user-info-item">
+            <strong>Total Orders:</strong>
+            <span>{{ selectedUser.order_stats.total_orders }}</span>
+          </div>
+          <div class="user-info-item">
+            <strong>Total Spent:</strong>
+            <span class="text-success">{{ formatCurrency(selectedUser.order_stats.total_spent) }}</span>
+          </div>
+          <div class="user-info-item">
+            <strong>Member Since:</strong>
+            <span>{{ formatDate(selectedUser.registered_at) }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div *ngIf="loadingUserDetails" class="loading-container">
+      <div class="spinner"></div>
+      <p>Loading orders...</p>
+    </div>
+
+    <div *ngIf="!loadingUserDetails">
+      <div *ngFor="let order of userOrders" class="order-card">
+        <div class="order-header">
+          <div class="order-header-left">
+            <strong>Order #{{ order.order_number }}</strong>
+            <span class="badge {{ getStatusBadgeClass(order.status) }}">
+              {{ order.status_text }}
+            </span>
+          </div>
+          <div class="order-header-right">
+            <span class="text-muted">{{ formatDate(order.created_at) }}</span>
+            <strong>{{ formatCurrency(order.total) }}</strong>
+          </div>
+        </div>
+        <div class="order-body">
+          <div class="table-responsive">
+            <table class="table-sm">
+              <thead>
+                <tr>
+                  <th>Medicine</th>
+                  <th class="text-end">Price</th>
+                  <th class="text-center">Qty</th>
+                  <th class="text-end">Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let item of order.items">
+                  <td>{{ item.medicine_name }}</td>
+                  <td class="text-end">{{ formatCurrency(item.price) }}</td>
+                  <td class="text-center">{{ item.quantity }}</td>
+                  <td class="text-end">{{ formatCurrency(item.price * item.quantity) }}</td>
+                </tr>
+              </tbody>
+              <tfoot>
+                <tr>
+                  <td colspan="3" class="text-end"><strong>Subtotal:</strong></td>
+                  <td class="text-end">{{ formatCurrency(order.subtotal) }}</td>
+                </tr>
+                <tr>
+                  <td colspan="3" class="text-end">Shipping:</td>
+                  <td class="text-end">{{ formatCurrency(order.shipping) }}</td>
+                </tr>
+                <tr>
+                  <td colspan="3" class="text-end"><strong>Total:</strong></td>
+                  <td class="text-end"><strong>{{ formatCurrency(order.total) }}</strong></td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div *ngIf="userOrders.length === 0" class="alert alert-info">
+        This user has no orders yet.
+      </div>
+    </div>
+  </div>
+</div>

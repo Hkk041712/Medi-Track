@@ -1,0 +1,422 @@
+<nav class="order-navbar">
+  <div class="nav-container">
+    <div class="navbar-brand">
+      <i class="fas fa-prescription-bottle-alt"></i> MediTrack
+    </div>
+
+    <ul class="nav-list">
+      <li class="nav-item">
+        <a class="nav-link" routerLink="/customer-dashboard">
+          <i class="fas fa-home"></i> Dashboard
+        </a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link" routerLink="/customer/order" routerLinkActive="active">
+          <i class="fas fa-shopping-cart"></i> My Orders
+        </a>
+      </li>
+      <li class="nav-item">
+        <button class="btn-new-order" (click)="showNewOrderSection()">
+          <i class="fas fa-plus-circle"></i> New Order
+        </button>
+      </li>
+      <li class="nav-item">
+        <button class="logout-btn" (click)="logout()">
+          <i class="fas fa-sign-out-alt"></i> Logout
+        </button>
+      </li>
+    </ul>
+  </div>
+</nav>
+
+<main class="order-container">
+
+  <div class="section-toggle">
+    <button class="toggle-btn" [class.active]="!showNewOrder" (click)="showOrderHistory()">
+      <i class="fas fa-history"></i> Order History
+    </button>
+    <button class="toggle-btn" [class.active]="showNewOrder" (click)="showNewOrderSection()">
+      <i class="fas fa-plus-circle"></i> New Order
+    </button>
+  </div>
+
+
+  <div class="new-order-section" [class.active]="showNewOrder">
+    <div class="order-header">
+      <h1 class="welcome-title">Create New Order</h1>
+      <p class="welcome-subtitle">
+        Select medicines from our inventory, adjust quantities, and place your order.
+      </p>
+    </div>
+
+    <div class="new-order-container">
+      <div class="medicines-selection">
+        <h3>Available Medicines</h3>
+
+        <div class="search-box">
+          <i class="fas fa-search"></i>
+          <input 
+            type="text" 
+            placeholder="Search medicines..." 
+            [(ngModel)]="searchTerm"
+            (input)="filterMedicines()"
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="shippingAddress">Shipping Address</label>
+          <textarea 
+            id="shippingAddress" 
+            [(ngModel)]="shippingAddress" 
+            class="shipping-textarea" 
+            rows="3" 
+            placeholder="Enter your shipping address"
+            required
+          ></textarea>
+        </div>
+
+        <div class="medicine-list">
+          <div *ngIf="filteredMedicines.length === 0" class="empty-state">
+            <i class="fas fa-capsules empty-icon"></i>
+            <p class="empty-subtitle">No medicines found. Try a different search.</p>
+          </div>
+
+          <div 
+            *ngFor="let medicine of filteredMedicines" 
+            class="medicine-item"
+            [class.selected]="isMedicineSelected(medicine)"
+            (click)="addMedicineToOrder(medicine)"
+          >
+            <div class="medicine-header">
+              <h4 class="medicine-name">{{ medicine.MName }}</h4>
+              <div class="medicine-price">{{ formatPrice(medicine.MPrice) }}</div>
+            </div>
+            
+            <div class="medicine-details">
+              <span class="medicine-category">{{ medicine.MCategory }}</span>
+              <span class="medicine-stock" [class]="getStockStatusClass(medicine)">
+                {{ getStockStatusText(medicine) }}
+              </span>
+            </div>
+            
+            <div class="medicine-code" style="font-size: 0.8rem; color: #7f8c8d; margin-top: 0.5rem;">
+              {{ medicine.MCode }}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="order-summary">
+        <h3>Order Summary</h3>
+        
+        <div class="selected-medicines-list">
+          <div *ngIf="selectedMedicines.length === 0" class="empty-state">
+            <i class="fas fa-cart-plus empty-icon"></i>
+            <p class="empty-subtitle">Select medicines from the list to add them to your order.</p>
+          </div>
+
+          <div *ngFor="let item of selectedMedicines" class="selected-medicine">
+            <div class="selected-medicine-info">
+              <div class="selected-medicine-name">{{ item.medicine.MName }}</div>
+              <div class="selected-medicine-price">
+                {{ formatPrice(item.medicine.MPrice) }} × {{ item.quantity }} = 
+                {{ formatPrice(item.medicine.MPrice * item.quantity) }}
+              </div>
+            </div>
+            
+            <div class="quantity-controls">
+              <button class="quantity-btn" (click)="decreaseQuantity(item)">
+                <i class="fas fa-minus"></i>
+              </button>
+              <span class="quantity-value">{{ item.quantity }}</span>
+              <button class="quantity-btn" (click)="increaseQuantity(item)" 
+                      [disabled]="item.quantity >= item.medicine.MStock">
+                <i class="fas fa-plus"></i>
+              </button>
+              <button class="remove-btn" (click)="removeMedicine(item.medicine)">
+                <i class="fas fa-trash"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="order-total">
+          <div class="total-row">
+            <span class="total-label">Subtotal</span>
+            <span class="total-value">{{ formatPrice(subtotal) }}</span>
+          </div>
+          <div class="total-row">
+            <span class="total-label">Shipping</span>
+            <span class="total-value">{{ formatPrice(shippingCost) }}</span>
+          </div>
+          <div class="total-row">
+            <span class="total-label">Tax (10%)</span>
+            <span class="total-value">{{ formatPrice(tax) }}</span>
+          </div>
+          
+          <div class="grand-total">
+            <span class="total-label">Total</span>
+            <span class="total-value">{{ formatPrice(grandTotal) }}</span>
+          </div>
+        </div>
+
+        <div class="order-actions">
+          <button 
+            class="btn-place-order" 
+            (click)="placeOrder()"
+            [disabled]="selectedMedicines.length === 0 || isPlacingOrder"
+          >
+            <i class="fas fa-paper-plane"></i>
+            {{ isPlacingOrder ? 'Placing Order...' : 'Place Order' }}
+          </button>
+          <button class="btn-clear-order" (click)="clearOrder()">
+            <i class="fas fa-trash"></i> Clear
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <div class="order-history-section" [class.active]="!showNewOrder">
+    <div class="order-header">
+      <h1 class="welcome-title">My Orders</h1>
+      <p class="welcome-subtitle">
+        Track your medicine orders, view order history, and manage your purchases all in one place.
+      </p>
+    </div>
+
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon">
+          <i class="fas fa-shopping-cart"></i>
+        </div>
+        <div class="stat-value">{{ totalOrders || 0 }}</div>
+        <div class="stat-label">Total Orders</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon">
+          <i class="fas fa-clock"></i>
+        </div>
+        <div class="stat-value">{{ pendingOrders || 0 }}</div>
+        <div class="stat-label">Pending</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon">
+          <i class="fas fa-check-circle"></i>
+        </div>
+        <div class="stat-value">{{ completedOrders || 0 }}</div>
+        <div class="stat-label">Completed</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon">
+          <i class="fas fa-money-bill-wave"></i>
+        </div>
+        <div class="stat-value">{{ formatPrice(totalSpent) }}</div>
+        <div class="stat-label">Total Spent</div>
+      </div>
+    </div>
+
+
+    <div class="orders-section">
+      <div class="section-header">
+        <h2 class="section-title">Order History</h2>
+        <div class="actions">
+          <select class="filter-select" (change)="filterOrders($event)">
+            <option value="all">All Orders</option>
+            <option value="pending">Pending</option>
+            <option value="processing">Processing</option>
+            <option value="delivered">Completed</option>
+            <option value="cancelled">Cancelled</option>
+          </select>
+          <input 
+            type="text" 
+            class="search-input" 
+            placeholder="Search orders..." 
+            (input)="searchOrders($event)"
+          >
+          <button class="action-btn browse-btn" (click)="showNewOrderSection()">
+            <i class="fas fa-plus-circle"></i> New Order
+          </button>
+        </div>
+      </div>
+
+
+      <div *ngIf="isLoading && !showNewOrder" class="loading-container">
+        <div class="spinner"></div>
+        <p class="loading-text">Loading your orders...</p>
+      </div>
+
+
+      <div *ngIf="errorMessage && !isLoading && !showNewOrder" class="empty-state">
+        <i class="fas fa-exclamation-triangle empty-icon"></i>
+        <h3 class="empty-title">Unable to Load Orders</h3>
+        <p class="empty-subtitle">{{ errorMessage }}</p>
+        <button class="browse-btn" (click)="loadOrders()">
+          <i class="fas fa-redo"></i> Try Again
+        </button>
+      </div>
+
+
+      <div *ngIf="!isLoading && !errorMessage" class="orders-table-container">
+        <table class="orders-table">
+          <thead>
+            <tr>
+              <th>Order ID</th>
+              <th>Date</th>
+              <th>Items</th>
+              <th>Total</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let order of filteredOrders">
+              <td>#{{ order.order_number }}</td>
+              <td>{{ formatDate(order.created_at) }}</td>
+              <td>{{ getItemCount(order) }} item(s)</td>
+              <td>{{ formatPrice(order.total) }}</td>
+              <td>
+                <span [ngClass]="'status-badge status-' + getStatusClass(order.status)">
+                  {{ getStatusText(order.status) }}
+                </span>
+              </td>
+              <td>
+                <div class="action-buttons">
+                  <button *ngIf="order.status === 'pending' || order.status === 'processing' || order.status === 'shipped'" 
+                          class="action-btn btn-track" (click)="trackOrder(order)">
+                    <i class="fas fa-shipping-fast"></i> Track
+                  </button>
+                  <button *ngIf="order.status === 'pending'" 
+                          class="action-btn btn-cancel" (click)="cancelOrder(order)">
+                    <i class="fas fa-times"></i> Cancel
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        
+
+        <div *ngIf="filteredOrders.length === 0" class="empty-state">
+          <i class="fas fa-clipboard-list empty-icon"></i>
+          <h3 class="empty-title">No Orders Found</h3>
+          <p class="empty-subtitle">
+            You haven't placed any orders yet. Start by creating a new order.
+          </p>
+          <button class="browse-btn" (click)="showNewOrderSection()">
+            <i class="fas fa-plus-circle"></i> Create New Order
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+
+<div *ngIf="selectedOrder && !showNewOrder" class="modal-overlay" (click)="closeModal()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3 class="modal-title">Order Details #{{ selectedOrder.id }}</h3>
+      <button class="close-btn" (click)="closeModal()">&times;</button>
+    </div>
+    
+    <div class="order-details">
+      <p>Order details will be shown here...</p>
+    </div>
+  </div>
+</div>
+
+
+<div *ngIf="showTrackingModal" class="modal-overlay" (click)="closeTrackingModal()">
+  <div class="modal-content tracking-modal" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3 class="modal-title">
+        <i class="fas fa-truck" style="margin-right: 10px;"></i>
+        Track Order #{{ trackingInfo?.order_number }}
+      </h3>
+      <button class="close-btn" (click)="closeTrackingModal()">&times;</button>
+    </div>
+    
+    <div class="tracking-content" *ngIf="trackingInfo">
+
+      <div class="tracking-summary">
+        <div class="summary-item">
+          <span class="summary-label">Order Date</span>
+          <span class="summary-value">{{ formatDate(trackingInfo.created_at) }}</span>
+        </div>
+        <div class="summary-item">
+          <span class="summary-label">Status</span>
+          <span class="summary-value">
+            <span class="status-badge-small" [style.background]="getStatusColor(trackingInfo.status)">
+              {{ trackingInfo.status_text }}
+            </span>
+          </span>
+        </div>
+        <div class="summary-item">
+          <span class="summary-label">Est. Delivery</span>
+          <span class="summary-value">{{ formatDate(trackingInfo.estimated_delivery) }}</span>
+        </div>
+      </div>
+      
+
+      <div class="shipping-info">
+        <h4><i class="fas fa-map-marker-alt"></i> Shipping Address</h4>
+        <p>{{ trackingInfo.shipping_address }}</p>
+      </div>
+      
+
+      <div class="tracking-timeline">
+        <h4><i class="fas fa-history"></i> Tracking History</h4>
+        
+        <div class="timeline">
+          <div *ngFor="let event of trackingInfo.tracking_history; let i = index" 
+               class="timeline-item" 
+               [class.completed]="i <= getCurrentStatusIndex(trackingInfo.status)">
+            <div class="timeline-marker">
+              <i class="fas" [ngClass]="getStatusIcon(event.status)"></i>
+            </div>
+            <div class="timeline-content">
+              <div class="timeline-header">
+                <span class="timeline-status">{{ event.status | titlecase }}</span>
+                <span class="timeline-date">{{ formatDate(event.date) }}</span>
+              </div>
+              <p class="timeline-description">{{ event.description }}</p>
+              <p class="timeline-location" *ngIf="event.location">
+                <i class="fas fa-location-dot"></i> {{ event.location }}
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="tracking-progress">
+        <div class="progress-steps">
+          <div class="progress-step" [class.active]="trackingInfo.status !== 'cancelled'">
+            <span class="step-icon"><i class="fas fa-check-circle"></i></span>
+            <span class="step-label">Order Placed</span>
+          </div>
+          <div class="progress-step" [class.active]="trackingInfo.status === 'processing' || trackingInfo.status === 'shipped' || trackingInfo.status === 'delivered'">
+            <span class="step-icon"><i class="fas fa-cogs"></i></span>
+            <span class="step-label">Processing</span>
+          </div>
+          <div class="progress-step" [class.active]="trackingInfo.status === 'shipped' || trackingInfo.status === 'delivered'">
+            <span class="step-icon"><i class="fas fa-truck"></i></span>
+            <span class="step-label">Shipped</span>
+          </div>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" [style.width.%]="getProgressPercentage(trackingInfo.status)"></div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="modal-footer">
+      <button class="btn-close-modal" (click)="closeTrackingModal()">Close</button>
+    </div>
+  </div>
+</div>

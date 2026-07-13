@@ -1,0 +1,502 @@
+<div class="stats-container">
+  
+  <div class="stats-header">
+    <div class="header-title">
+      <h1>📊 Medicine Order Statistics</h1>
+      <div class="header-subtitle">
+        <span>📈</span> {{ getPeriodLabel() }}
+      </div>
+    </div>
+  </div>
+  
+  <div *ngIf="loading" class="loading-state">
+    <div class="spinner"></div>
+    <div class="loading-text">Loading medicine order statistics...</div>
+  </div>
+  
+  <div *ngIf="!loading && error" class="error-state">
+    <span class="error-icon">⚠️</span>
+    <span class="error-message">{{ error }}</span>
+    <button class="btn-error" (click)="loadStats()">Try Again</button>
+  </div>
+  
+  <div *ngIf="!loading && !error && statsData">
+    
+    <div class="tabs-nav">
+      <button class="tab-btn" [class.active]="activeTab === 'overview'" (click)="setActiveTab('overview')">
+        <span>📊</span> Overview
+      </button>
+      <button class="tab-btn" [class.active]="activeTab === 'top-medicines'" (click)="setActiveTab('top-medicines')">
+        <span>🏆</span> Top Medicines
+      </button>
+      <button class="tab-btn" [class.active]="activeTab === 'categories'" (click)="setActiveTab('categories')">
+        <span>🏷️</span> Categories
+      </button>
+      <button class="tab-btn" [class.active]="activeTab === 'trends'" (click)="setActiveTab('trends')">
+        <span>📈</span> Trends
+      </button>
+      <button class="tab-btn" [class.active]="activeTab === 'inventory'" (click)="setActiveTab('inventory')">
+        <span>📦</span> Inventory
+      </button>
+    </div>
+    
+    <div *ngIf="activeTab === 'overview'">
+      
+      <div class="stats-grid">
+        
+        <div class="stat-card border-primary">
+          <div class="stat-info">
+            <div class="stat-label">Medicines Ordered</div>
+            <div class="stat-value">{{ formatNumber(statsData?.summary?.total_medicines_ordered) }}</div>
+            <div class="stat-detail">{{ formatNumber(statsData?.summary?.unique_medicines_ordered) }} unique items</div>
+          </div>
+          <div class="stat-icon">💊</div>
+        </div>
+        
+        <div class="stat-card border-success">
+          <div class="stat-info">
+            <div class="stat-label">Total Revenue</div>
+            <div class="stat-value">{{ formatCurrency(statsData?.summary?.total_revenue) }}</div>
+            <div class="stat-detail">from {{ formatNumber(statsData?.summary?.total_orders) }} orders</div>
+          </div>
+          <div class="stat-icon">💰</div>
+        </div>
+        
+        <div class="stat-card border-info">
+          <div class="stat-info">
+            <div class="stat-label">Avg Order Value</div>
+            <div class="stat-value">{{ formatCurrency(statsData?.summary?.average_order_value) }}</div>
+            <div class="stat-detail">Popular: {{ statsData?.summary?.popular_category }}</div>
+          </div>
+          <div class="stat-icon">📊</div>
+        </div>
+        
+        <div class="stat-card border-warning">
+          <div class="stat-info">
+            <div class="stat-label">Stock Status</div>
+            <div class="stat-value">{{ formatNumber(statsData?.stock_status?.in_stock) }} Available</div>
+            <div class="stat-detail">
+              {{ formatNumber(statsData?.stock_status?.low_stock) }} Low · 
+              {{ formatNumber(statsData?.stock_status?.out_of_stock) }} Out
+            </div>
+          </div>
+          <div class="stat-icon">📦</div>
+        </div>
+      </div>
+      
+      <div class="row">
+        <div class="col-lg-6">
+          <div class="card h-100">
+            <div class="card-header">
+              <h3 class="card-title"><span>🏆</span> Top Selling Medicines</h3>
+              <a class="card-link" (click)="setActiveTab('top-medicines')">View All →</a>
+            </div>
+            <div class="table-responsive">
+              <table class="table table-sm">
+                <thead>
+                  <tr>
+                    <th>Medicine</th>
+                    <th class="text-center">Qty Sold</th>
+                    <th class="text-end">Revenue</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let medicine of getTopSellingMedicinesPreview(); let i = index">
+                    <td>
+                      <span class="rank-badge">{{ i + 1 }}</span>
+                      {{ medicine.name }}
+                      <small class="d-block text-muted">{{ medicine.category }}</small>
+                    </td>
+                    <td class="text-center fw-bold">{{ formatNumber(medicine.total_quantity_sold) }}</td>
+                    <td class="text-end">{{ formatCurrency(medicine.total_revenue) }}</td>
+                  </tr>
+                  <tr *ngIf="!hasTopSellingMedicines()">
+                    <td colspan="3" class="text-center py-3 text-muted">
+                      No sales data available
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        
+        <div class="col-lg-6">
+          <div class="card h-100">
+            <div class="card-header">
+              <h3 class="card-title"><span>🥧</span> Revenue by Category</h3>
+            </div>
+            <div class="card-body">
+              <div *ngIf="hasCategories()" class="mb-3">
+                <div *ngFor="let category of getTopCategories(); let i = index" class="mb-3">
+                  <div class="d-flex justify-content-between align-items-center mb-1">
+                    <span>
+                      <span class="badge" [style.background-color]="getColor(i)" style="width: 12px; height: 12px; display: inline-block; border-radius: 2px;"></span>
+                      <span class="ms-2">{{ category.name }}</span>
+                    </span>
+                    <span class="fw-bold">{{ formatCurrency(category.total_revenue) }}</span>
+                  </div>
+                  <div class="progress">
+                    <div class="progress-bar" 
+                         [style.width]="getPercentageWidth(category.percentage)"
+                         [style.background-color]="getColor(i)">
+                    </div>
+                  </div>
+                  <div class="d-flex justify-content-between mt-1">
+                    <small class="text-muted">{{ formatNumber(category.total_quantity_sold) }} units</small>
+                    <small class="text-muted">{{ category.percentage }}%</small>
+                  </div>
+                </div>
+              </div>
+              <div *ngIf="!hasCategories()" class="text-center py-3 text-muted">
+                No category data available
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="row mt-2">
+        <div class="col-12">
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title"><span>📦</span> Inventory Status</h3>
+            </div>
+            <div class="card-body">
+              <div class="row">
+                <div class="col-xl-3 col-md-6">
+                  <div class="border rounded p-3 text-center h-100">
+                    <div class="text-success mb-2">✅</div>
+                    <h5 class="mb-1">{{ formatNumber(statsData?.stock_status?.in_stock) }}</h5>
+                    <div class="text-muted small">In Stock</div>
+                    <span class="badge badge-success mt-2">{{ statsData?.stock_status?.in_stock_percentage }}%</span>
+                  </div>
+                </div>
+                <div class="col-xl-3 col-md-6">
+                  <div class="border rounded p-3 text-center h-100">
+                    <div class="text-warning mb-2">⚠️</div>
+                    <h5 class="mb-1">{{ formatNumber(statsData?.stock_status?.low_stock) }}</h5>
+                    <div class="text-muted small">Low Stock</div>
+                    <span class="badge badge-warning mt-2">{{ statsData?.stock_status?.low_stock_percentage }}%</span>
+                  </div>
+                </div>
+                <div class="col-xl-3 col-md-6">
+                  <div class="border rounded p-3 text-center h-100">
+                    <div class="text-danger mb-2">❌</div>
+                    <h5 class="mb-1">{{ formatNumber(statsData?.stock_status?.out_of_stock) }}</h5>
+                    <div class="text-muted small">Out of Stock</div>
+                    <span class="badge badge-danger mt-2">{{ statsData?.stock_status?.out_of_stock_percentage }}%</span>
+                  </div>
+                </div>
+                <div class="col-xl-3 col-md-6">
+                  <div class="border rounded p-3 text-center h-100">
+                    <div class="text-info mb-2">⏰</div>
+                    <h5 class="mb-1">{{ formatNumber(statsData?.stock_status?.expiring_soon) }}</h5>
+                    <div class="text-muted small">Expiring Soon</div>
+                    <span class="badge badge-info mt-2">{{ statsData?.stock_status?.expired }} Expired</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <div *ngIf="activeTab === 'top-medicines'">
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title"><span>🏆</span> Top Selling Medicines</h3>
+        </div>
+        <div class="table-responsive">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Medicine Code</th>
+                <th>Medicine Name</th>
+                <th>Category</th>
+                <th class="text-center">Price</th>
+                <th class="text-center">Qty Sold</th>
+                <th class="text-center">Orders</th>
+                <th class="text-end">Revenue</th>
+                <th>Stock Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let medicine of getTopSellingMedicines(); let i = index">
+                <td><span class="badge badge-primary">{{ i + 1 }}</span></td>
+                <td><code>{{ medicine.code }}</code></td>
+                <td><strong>{{ medicine.name }}</strong></td>
+                <td><span class="badge badge-secondary">{{ medicine.category }}</span></td>
+                <td class="text-center">{{ formatCurrency(medicine.price) }}</td>
+                <td class="text-center fw-bold">{{ formatNumber(medicine.total_quantity_sold) }}</td>
+                <td class="text-center">{{ formatNumber(medicine.order_count) }}</td>
+                <td class="text-end fw-bold text-success">{{ formatCurrency(medicine.total_revenue) }}</td>
+                <td>
+                  <span class="badge" [ngClass]="getStockStatusClass(medicine.stock_status)">
+                    {{ medicine.stock_status }}
+                  </span>
+                  <small class="d-block text-muted">{{ formatNumber(medicine.current_stock) }} left</small>
+                </td>
+              </tr>
+              <tr *ngIf="!hasTopSellingMedicines()">
+                <td colspan="9" class="text-center py-4 text-muted">
+                  <div style="font-size: 2rem; margin-bottom: 1rem;">📭</div>
+                  No sales data available
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      
+    </div>
+    
+    <div *ngIf="activeTab === 'categories'">
+      <div class="row">
+        <div class="col-lg-6">
+          <div class="card h-100">
+            <div class="card-header">
+              <h3 class="card-title"><span>🥧</span> Category Performance</h3>
+            </div>
+            <div class="table-responsive">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th>Category</th>
+                    <th class="text-center">Medicines</th>
+                    <th class="text-center">Units Sold</th>
+                    <th class="text-end">Revenue</th>
+                    <th class="text-center">Share</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let category of getCategories(); let i = index">
+                    <td>
+                      <span class="badge" [style.background-color]="getColor(i)" style="width: 12px; height: 12px; display: inline-block; border-radius: 2px; margin-right: 8px;"></span>
+                      {{ category.name }}
+                    </td>
+                    <td class="text-center">{{ formatNumber(category.total_medicines) }}</td>
+                    <td class="text-center">{{ formatNumber(category.total_quantity_sold) }}</td>
+                    <td class="text-end fw-bold">{{ formatCurrency(category.total_revenue) }}</td>
+                    <td class="text-center">
+                      <span class="badge badge-primary rounded-pill">{{ category.percentage }}%</span>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        
+        <div class="col-lg-6">
+          <div class="card h-100">
+            <div class="card-header">
+              <h3 class="card-title"><span>💰</span> Price Distribution</h3>
+            </div>
+            <div class="card-body">
+              <div class="row mb-4">
+                <div class="col-6 text-center">
+                  <div class="h4 mb-0 fw-bold">{{ formatCurrency(getAveragePrice()) }}</div>
+                  <div class="small text-muted">Average Price</div>
+                </div>
+                <div class="col-6 text-center">
+                  <div class="h4 mb-0 fw-bold">{{ formatCurrency(getMaxPrice()) }}</div>
+                  <div class="small text-muted">Max Price</div>
+                </div>
+              </div>
+              
+              <h6 class="fw-bold mt-3">Price Ranges</h6>
+              <div *ngFor="let range of getPriceRanges()" class="mb-2">
+                <div class="d-flex justify-content-between small">
+                  <span>{{ range.key }}</span>
+                  <span>{{ formatNumber(range.value) }} items</span>
+                </div>
+                <div class="progress mt-1" style="height: 6px;">
+                  <div class="progress-bar bg-info" 
+                       [style.width]="getPriceRangePercentage(range.value) + '%'">
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <div *ngIf="activeTab === 'trends'">
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title"><span>📅</span> Monthly Trends (Last 12 Months)</h3>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-sm">
+            <thead>
+              <tr>
+                <th>Month</th>
+                <th class="text-center">Orders</th>
+                <th class="text-center">Units Sold</th>
+                <th class="text-center">Unique Items</th>
+                <th class="text-end">Revenue</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let month of getMonthlyTrends()">
+                <td><strong>{{ month.month }}</strong></td>
+                <td class="text-center">{{ formatNumber(month.order_count) }}</td>
+                <td class="text-center">{{ formatNumber(month.total_quantity) }}</td>
+                <td class="text-center">{{ formatNumber(month.unique_medicines) }}</td>
+                <td class="text-end fw-bold">{{ formatCurrency(month.total_revenue) }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        
+        <div class="mt-4 px-3">
+          <h6 class="fw-bold mb-3">Revenue Trend</h6>
+          <div class="d-flex align-items-end" style="height: 150px;">
+            <div *ngFor="let month of getLastSixMonths(); let i = index" 
+                 class="flex-fill text-center mx-1">
+              <div class="rounded-top" 
+                   [style.height]="getBarHeight(month.total_revenue) + 'px'"
+                   [style.background-color]="getColor(i)">
+              </div>
+              <div class="small mt-2 text-muted">{{ getMonthAbbrev(month.month) }}</div>
+              <div class="small fw-bold">{{ formatCurrency(month.total_revenue) }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title"><span>🛒</span> Order Frequency</h3>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col-md-6">
+              <h6 class="fw-bold">Top by Frequency</h6>
+              <div class="table-responsive">
+                <table class="table table-sm">
+                  <thead>
+                    <tr>
+                      <th>Medicine</th>
+                      <th class="text-center">Times Ordered</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let item of getTopByFrequency()">
+                      <td>{{ item.medicine_name }}</td>
+                      <td class="text-center">
+                        <span class="badge badge-primary rounded-pill">{{ formatNumber(item.order_count) }}</span>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <h6 class="fw-bold">Frequency Distribution</h6>
+              <div *ngFor="let range of getFrequencyDistribution()" class="mb-2">
+                <div class="d-flex justify-content-between small">
+                  <span>{{ range.key }}</span>
+                  <span>{{ formatNumber(range.value) }} items</span>
+                </div>
+                <div class="progress mt-1" style="height: 6px;">
+                  <div class="progress-bar bg-success" 
+                       [style.width]="getFrequencyPercentage(range.value) + '%'">
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <div *ngIf="activeTab === 'inventory'">
+      <div class="row">
+        <div class="col-lg-6">
+          <div class="card h-100">
+            <div class="card-header">
+              <h3 class="card-title"><span>📦</span> Stock Status Summary</h3>
+            </div>
+            <div class="card-body">
+              <div class="d-flex justify-content-between mb-2">
+                <span>Total Medicines:</span>
+                <span class="fw-bold">{{ formatNumber(statsData?.stock_status?.total_medicines) }}</span>
+              </div>
+              <div class="d-flex justify-content-between mb-2">
+                <span>In Stock:</span>
+                <span class="fw-bold text-success">{{ formatNumber(statsData?.stock_status?.in_stock) }} ({{ statsData?.stock_status?.in_stock_percentage }}%)</span>
+              </div>
+              <div class="d-flex justify-content-between mb-2">
+                <span>Low Stock:</span>
+                <span class="fw-bold text-warning">{{ formatNumber(statsData?.stock_status?.low_stock) }} ({{ statsData?.stock_status?.low_stock_percentage }}%)</span>
+              </div>
+              <div class="d-flex justify-content-between mb-2">
+                <span>Out of Stock:</span>
+                <span class="fw-bold text-danger">{{ formatNumber(statsData?.stock_status?.out_of_stock) }} ({{ statsData?.stock_status?.out_of_stock_percentage }}%)</span>
+              </div>
+              <div class="d-flex justify-content-between mb-2">
+                <span>Expiring Soon:</span>
+                <span class="fw-bold text-info">{{ formatNumber(statsData?.stock_status?.expiring_soon) }}</span>
+              </div>
+              <div class="d-flex justify-content-between">
+                <span>Expired:</span>
+                <span class="fw-bold">{{ formatNumber(statsData?.stock_status?.expired) }}</span>
+              </div>
+              
+              <hr style="border-color: rgba(255,255,255,0.05); margin: 1.5rem 0;">
+              
+              <div class="mt-3">
+                <a href="/admin/manage-medicines" class="btn-primary w-100" style="text-decoration: none; text-align: center; display: block;">
+                  ✏️ Manage Inventory
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="col-lg-6">
+          <div class="card h-100">
+            <div class="card-header">
+              <h3 class="card-title"><span>⚠️</span> Low Stock Alerts</h3>
+            </div>
+            <div class="card-body">
+              <div *ngIf="hasLowStockMedicines()">
+                <div *ngFor="let i of getLowStockIndices()" 
+                     class="border-bottom pb-2 mb-2" style="border-color: rgba(255,255,255,0.05) !important;">
+                  <div class="d-flex justify-content-between">
+                    <span>
+                      <strong>{{ getLowStockMedicine(i)?.name }}</strong>
+                      <small class="d-block text-muted">{{ getLowStockMedicine(i)?.code }}</small>
+                    </span>
+                    <span class="badge badge-warning align-self-center">
+                      {{ formatNumber(getLowStockMedicine(i)?.current_stock) }} left
+                    </span>
+                  </div>
+                  <div class="progress mt-1 progress-sm">
+                    <div class="progress-bar bg-warning" 
+                         [style.width]="getLowStockPercentage(getLowStockMedicine(i)?.current_stock) + '%'">
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div *ngIf="!hasLowStockMedicines()" 
+                   class="text-center py-4 text-muted">
+                <div style="font-size: 2rem; margin-bottom: 1rem; color: #34d399;">✅</div>
+                <p>No low stock items found</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="timestamp">
+      <span>⏰</span> Last updated: {{ lastUpdated | date:'medium' }}
+    </div>
+  </div>
+</div>

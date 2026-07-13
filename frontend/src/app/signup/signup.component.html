@@ -1,0 +1,157 @@
+<div class="signup-container">
+  <div class="signup-card">
+    <div class="signup-header">
+      <h1>Create Account</h1>
+      <p class="subtitle">Join MEDITRACK today</p>
+    </div>
+
+    <form [formGroup]="signupForm" (ngSubmit)="onSubmit()" class="signup-form">
+
+      <div class="error-alert" *ngIf="errorMessage">
+        <span class="error-icon">⚠️</span>
+        {{ errorMessage }}
+      </div>
+
+      <div class="form-group">
+        <label for="firstName">First Name *</label>
+        <div class="input-wrapper">
+          <input
+            type="text"
+            id="firstName"
+            formControlName="firstName"
+            placeholder="Enter your first name"
+            [class.invalid]="firstName?.invalid && firstName?.touched"
+          >
+          <i class="icon">👤</i>
+        </div>
+        <div class="error-message" *ngIf="firstName?.invalid && firstName?.touched">
+          <span *ngIf="firstName?.errors?.['required']">First name is required</span>
+          <span *ngIf="firstName?.errors?.['minlength']">Minimum 2 characters required</span>
+          <span *ngIf="firstName?.errors?.['pattern']">Only letters allowed</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="lastName">Last Name *</label>
+        <div class="input-wrapper">
+          <input
+            type="text"
+            id="lastName"
+            formControlName="lastName"
+            placeholder="Enter your last name"
+            [class.invalid]="lastName?.invalid && lastName?.touched"
+          >
+          <i class="icon">👤</i>
+        </div>
+        <div class="error-message" *ngIf="lastName?.invalid && lastName?.touched">
+          <span *ngIf="lastName?.errors?.['required']">Last name is required</span>
+          <span *ngIf="lastName?.errors?.['minlength']">Minimum 2 characters required</span>
+          <span *ngIf="lastName?.errors?.['pattern']">Only letters allowed</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="email">Email Address *</label>
+        <div class="input-wrapper">
+          <input
+            type="email"
+            id="email"
+            formControlName="email"
+            placeholder="example@gmail.com"
+            [class.invalid]="email?.invalid && email?.touched"
+          >
+          <i class="icon">✉️</i>
+        </div>
+        <div class="error-message" *ngIf="email?.invalid && email?.touched">
+          <span *ngIf="email?.errors?.['required']">Email is required</span>
+          <span *ngIf="email?.errors?.['email']">Please enter a valid email</span>
+          <span *ngIf="email?.errors?.['gmailDomain']">Only gmail addresses are allowed</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password *</label>
+        <div class="input-wrapper">
+          <input
+            [type]="showPassword ? 'text' : 'password'"
+            id="password"
+            formControlName="password"
+            placeholder="Create a strong password"
+            [class.invalid]="password?.invalid && password?.touched"
+          >
+          <i class="icon">🔒</i>
+          <button 
+            type="button" 
+            class="toggle-btn"
+            (click)="togglePasswordVisibility()"
+            tabindex="-1"
+          >
+            {{ showPassword ? '🙈' : '👁️' }}
+          </button>
+        </div>
+        <div class="error-message" *ngIf="password?.invalid && password?.touched">
+          <span *ngIf="password?.errors?.['required']">Password is required</span>
+          <span *ngIf="password?.errors?.['pattern']">Password doesn't meet requirements</span>
+        </div>
+      </div>
+
+      <div class="requirements-box" *ngIf="password?.value">
+        <h4>Password Requirements:</h4>
+        <ul>
+          <li [class.valid]="getPasswordRequirements().length">✓ At least 8 characters</li>
+          <li [class.valid]="getPasswordRequirements().lowercase">✓ One lowercase letter (a-z)</li>
+          <li [class.valid]="getPasswordRequirements().uppercase">✓ One uppercase letter (A-Z)</li>
+          <li [class.valid]="getPasswordRequirements().number">✓ One number (0-9)</li>
+          <li [class.valid]="getPasswordRequirements().special">✓ One special character </li>
+        </ul>
+      </div>
+
+      <div class="form-group">
+        <label for="confirmPassword">Confirm Password *</label>
+        <div class="input-wrapper">
+          <input
+            [type]="showConfirmPassword ? 'text' : 'password'"
+            id="confirmPassword"
+            formControlName="confirmPassword"
+            placeholder="Re-enter your password"
+            [class.invalid]="confirmPassword?.invalid && confirmPassword?.touched"
+          >
+          <i class="icon">🔒</i>
+          <button 
+            type="button" 
+            class="toggle-btn"
+            (click)="toggleConfirmPasswordVisibility()"
+            tabindex="-1"
+          >
+            {{ showConfirmPassword ? '🙈' : '👁️' }}
+          </button>
+        </div>
+        <div class="error-message" *ngIf="confirmPassword?.invalid && confirmPassword?.touched">
+          <span *ngIf="confirmPassword?.errors?.['required']">Please confirm your password</span>
+          <span *ngIf="signupForm.errors?.['passwordMismatch'] && confirmPassword?.touched">Passwords do not match</span>
+        </div>
+      </div>
+
+      <button 
+        type="submit" 
+        class="submit-btn"
+        [disabled]="signupForm.invalid"
+        [class.disabled]="signupForm.invalid"
+      >
+        Create Account
+      </button>
+
+      <button 
+        type="button" 
+        class="reset-btn"
+        (click)="resetForm()"
+      >
+        Reset Form
+      </button>
+
+      <div class="login-link">
+        <p>Already have an account? <a routerLink="/login" class="link">Sign In</a></p>
+      </div>
+    </form>
+  </div>
+</div>

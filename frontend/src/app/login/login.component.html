@@ -1,0 +1,95 @@
+<div class="login-container">
+  <div class="login-card">
+    <div class="login-header">
+      <h1>Welcome Back</h1>
+      <p class="subtitle">Sign in to your MEDITRACK account</p>
+    </div>
+
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="login-form">
+      
+      <div class="error-alert" *ngIf="errorMessage">
+        <span class="error-icon">⚠️</span>
+        {{ errorMessage }}
+      </div>
+
+      <div class="form-group">
+        <label for="email">Email Address *</label>
+        <div class="input-wrapper">
+          <input
+            type="email"
+            id="email"
+            formControlName="email"
+            placeholder="example@gmail.com"
+            [class.invalid]="email?.invalid && email?.touched"
+          >
+          <i class="icon">✉️</i>
+        </div>
+        <div class="error-message" *ngIf="email?.invalid && email?.touched">
+          <span *ngIf="email?.errors?.['required']">Email is required</span>
+          <span *ngIf="email?.errors?.['email']">Please enter a valid email</span>
+          <span *ngIf="email?.errors?.['gmailDomain']">Only gmail.com addresses are allowed</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password *</label>
+        <div class="input-wrapper">
+          <input
+            [type]="showPassword ? 'text' : 'password'"
+            id="password"
+            formControlName="password"
+            placeholder="Enter your password"
+            [class.invalid]="password?.invalid && password?.touched"
+          >
+          <i class="icon">🔒</i>
+          <button 
+            type="button" 
+            class="toggle-btn"
+            (click)="togglePasswordVisibility()"
+            tabindex="-1"
+          >
+            {{ showPassword ? '🙈' : '👁️' }}
+          </button>
+        </div>
+        <div class="error-message" *ngIf="password?.invalid && password?.touched">
+          <span *ngIf="password?.errors?.['required']">Password is required</span>
+        </div>
+        
+        <div class="forgot-password">
+          <a href="#" class="link">Forgot your password?</a>
+        </div>
+      </div>
+
+      <button 
+        type="submit" 
+        class="login-btn"
+        [disabled]="loginForm.invalid || isLoading"
+        [class.disabled]="loginForm.invalid"
+        [class.loading]="isLoading"
+      >
+        {{ isLoading ? '' : 'Sign In' }}
+      </button>
+
+      <button 
+        type="button" 
+        class="guest-btn"
+        (click)="continueAsGuest()"
+      >
+        <span class="guest-icon">👤</span>
+        Continue as Guest
+      </button>
+
+      <button 
+        type="button" 
+        class="reset-btn"
+        (click)="resetForm()"
+      >
+        Reset Form
+      </button>
+
+      <div class="signup-link">
+        <p>Don't have an account? <a routerLink="/signup" class="link">Create Account</a></p>
+      </div>
+    </form>
+  </div>
+</div>

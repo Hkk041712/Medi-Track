@@ -1,0 +1,371 @@
+<div class="admin-dashboard">
+  <nav class="admin-navbar">
+    <div class="nav-container">
+      
+      <div class="navbar-brand">
+        <i>🏥</i>
+        <span>MediTrack</span>Admin
+      </div>
+      
+      <div class="admin-info">
+        <div class="user-welcome">
+          <i>👤</i>
+          {{ adminName }}
+        </div>
+        <div class="user-role">
+          <i>🔒</i> {{ adminRole }}
+        </div>
+      </div>
+
+      <div class="search-container">
+        <input type="text" class="search-input" placeholder="Search dashboard...">
+        <button class="search-btn">
+          🔍
+        </button>
+      </div>
+
+      <ul class="nav-list">
+        <li class="nav-item">
+          <button class="nav-link" (click)="refreshData()">
+            🔄 Refresh
+          </button>
+        </li>
+        <li class="nav-item">
+          <button class="logout-btn" (click)="logout()">
+            🚪 Logout
+          </button>
+        </li>
+      </ul>
+    </div>
+  </nav>
+
+  <main>
+    <div class="container">
+      
+      <div class="error-message" *ngIf="errorMessage">
+        ⚠️ {{ errorMessage }}
+      </div>
+
+      <div class="dashboard-header">
+        <div class="welcome-section">
+          <h1 class="welcome-title">
+            📊 Admin Dashboard
+          </h1>
+        </div>
+
+        <div class="stats-section">
+          <h2 class="section-title">
+            📈 System Overview
+          </h2>
+          
+          <div class="stats-grid">
+            
+            <div class="stat-card">
+              <div class="stat-icon">👥</div>
+              <div class="stat-value">{{ totalUsers }}</div>
+              <div class="stat-label">Total Users</div>
+              <a [routerLink]="['/admin/manage-user-role']" class="stat-link">
+                Manage Users <span>→</span>
+              </a>
+            </div>
+
+            <div class="stat-card">
+              <div class="stat-icon">🛒</div>
+              <div class="stat-value">{{ totalOrders }}</div>
+              <div class="stat-label">Total Orders</div>
+              <a [routerLink]="['/admin/user-order-stats']" class="stat-link">
+                View Orders <span>→</span>
+              </a>
+            </div>
+
+            <div class="stat-card">
+              <div class="stat-icon">💊</div>
+              <div class="stat-value">{{ totalMedicines }}</div>
+              <div class="stat-label">Medicines</div>
+              <a [routerLink]="['/admin/manage-medicines']" class="stat-link">
+                Manage Stock <span>→</span>
+              </a>
+            </div>
+
+            <div class="stat-card revenue">
+              <div class="stat-icon">📈</div>
+              <div class="stat-value">{{ formatPrice(revenue) }}</div>
+              <div class="stat-label">Total Revenue</div>
+              <a [routerLink]="['/admin/generate-monthly-reports']" class="stat-link">
+                View Reports <span>→</span>
+              </a>
+            </div>
+
+            <div class="stat-card">
+              <div class="stat-icon">⏳</div>
+              <div class="stat-value">{{ pendingOrders }}</div>
+              <div class="stat-label">Pending Orders</div>
+              <a [routerLink]="['/admin/medicine-order-stats']" class="stat-link">
+                Process Orders <span>→</span>
+              </a>
+            </div>
+
+            <div class="stat-card">
+              <div class="stat-icon">⚠️</div>
+              <div class="stat-value">{{ lowStockCount }}</div>
+              <div class="stat-label">Low Stock Alerts</div>
+              <a [routerLink]="['/admin/manage-medicines']" [queryParams]="{tab: 'inventory'}" class="stat-link">
+                Restock Now <span>→</span>
+              </a>
+            </div>
+
+            <div class="stat-card stats-special">
+              <div class="stat-icon">📊</div>
+              <div class="stat-value">Analytics</div>
+              <div class="stat-label">Medicine Order Stats</div>
+              <a [routerLink]="['/admin/medicine-order-stats']" class="stat-link">
+                <span>📊</span> View Detailed Analytics <span>→</span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div class="quick-actions">
+          <h2 class="section-title">
+            ⚡ Quick Actions
+          </h2>
+          
+          <div class="actions-grid">
+            
+            <button class="action-btn" [routerLink]="['/admin/medicine-order-stats']">
+              <div>📊</div>
+              <span>Order Analytics</span>
+              <small>View statistics</small>
+            </button>
+            
+            <button class="action-btn" (click)="scrollToSection('medicines')">
+              <div>💊</div>
+              <span>Add Medicine</span>
+              <small>New inventory</small>
+            </button>
+            
+            <button class="action-btn" [routerLink]="['/admin/generate-monthly-reports']">
+              <div>📋</div>
+              <span>Generate Report</span>
+              <small>Export data</small>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="content-grid">
+        
+        <div class="content-card" id="orders">
+          <div class="card-header">
+            <h3 class="card-title">
+              🚚 Recent Orders
+            </h3>
+            <a [routerLink]="['/admin/medicine-order-stats']" class="view-all">
+              View Analytics <span>→</span>
+            </a>
+          </div>
+          
+          <div *ngIf="isLoading" class="loading">
+            <div class="loading-spinner"></div>
+            Loading orders...
+          </div>
+          
+          <div *ngIf="!isLoading && !hasRecentOrders" class="no-data">
+            <div>📭</div>
+            <p>No orders found</p>
+          </div>
+          
+          <table class="data-table" *ngIf="!isLoading && hasRecentOrders">
+            <thead>
+              <tr>
+                <th>Order #</th>
+                <th>Customer</th>
+                <th>Date</th>
+                <th>Total</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let order of recentOrders">
+                <td>{{ order.order_number }}</td>
+                <td>{{ order.user_name }}</td>
+                <td>{{ formatDate(order.created_at) }}</td>
+                <td>{{ formatPrice(order.total) }}</td>
+                <td>
+                  <span class="order-status" [ngClass]="getStatusClass(order.status)">
+                    <span *ngIf="order.status === 'Pending'">⏳</span>
+                    <span *ngIf="order.status === 'Processing'">🔄</span>
+                    <span *ngIf="order.status === 'Completed' || order.status === 'Delivered'">✅</span>
+                    <span *ngIf="order.status === 'Cancelled'">❌</span>
+                    {{ order.status }}
+                  </span>
+                </td>
+                <td>
+                  <button class="btn-action" [routerLink]="['/admin/medicine-order-stats']" [queryParams]="{orderId: order.id}">
+                    👁️ View
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+          
+          <div *ngIf="!isLoading && hasRecentOrders" class="view-all-link">
+            <a [routerLink]="['/admin/medicine-order-stats']">
+              View All Orders <span>→</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="content-card" id="medicines">
+          <div class="card-header">
+            <h3 class="card-title">
+              ⚠️ Low Stock Medicines
+            </h3>
+            <a [routerLink]="['/admin/manage-medicines']" class="view-all">
+              Manage Stock <span>→</span>
+            </a>
+          </div>
+          
+          <div *ngIf="isLoading" class="loading">
+            <div class="loading-spinner"></div>
+            Loading medicines...
+          </div>
+          
+          <div *ngIf="!isLoading && !hasLowStockMedicines" class="no-data">
+            <div>✅</div>
+            <p>No low stock medicines</p>
+          </div>
+          
+          <div class="alerts-grid" *ngIf="!isLoading && hasLowStockMedicines">
+            <div class="alert-card" *ngFor="let medicine of lowStockMedicines" 
+                 [ngClass]="{'alert-critical': medicine.MStock <= 5, 'alert-warning': medicine.MStock <= 15 && medicine.MStock > 5}">
+              
+              <div class="alert-icon">
+                <span *ngIf="medicine.MStock <= 5">❗</span>
+                <span *ngIf="medicine.MStock <= 15 && medicine.MStock > 5">⚠️</span>
+              </div>
+              
+              <div class="alert-content">
+                <h4>{{ medicine.MName }}</h4>
+                <p class="alert-category">
+                  <span>🏷️</span> {{ medicine.MCategory }} • 
+                  <span>🔖</span> {{ medicine.MCode }}
+                </p>
+                
+                <div class="alert-details">
+                  <div class="stock-info">
+                    <span>📦</span>
+                    <span [ngClass]="getStockClass(medicine.MStock)">
+                      {{ medicine.MStock }} units remaining
+                    </span>
+                  </div>
+                  <div class="price-info">
+                    <span>💰</span>
+                    <span>{{ formatPrice(medicine.MPrice) }}</span>
+                  </div>
+                  <div class="availability">
+                    <span *ngIf="medicine.MAvailability">✅</span>
+                    <span *ngIf="!medicine.MAvailability">❌</span>
+                    <span [ngClass]="medicine.MAvailability ? 'availability-available' : 'availability-unavailable'">
+                      {{ medicine.MAvailability ? 'Available' : 'Out of Stock' }}
+                    </span>
+                  </div>
+                </div>
+              </div>
+              
+              <div class="alert-actions">
+                <button class="btn-action" [routerLink]="['/admin/manage-medicines']" [queryParams]="{code: medicine.MCode, action: 'restock'}">
+                  ➕ Restock
+                </button>
+                <button class="btn-action" [routerLink]="['/admin/manage-medicines']" [queryParams]="{code: medicine.MCode}">
+                  ℹ️ Details
+                </button>
+              </div>
+            </div>
+          </div>
+          
+          <div *ngIf="!isLoading && hasLowStockMedicines" class="view-all-link">
+            <a [routerLink]="['/admin/manage-medicines']" [queryParams]="{filter: 'low-stock'}">
+              View All Low Stock <span>→</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="content-card">
+          <div class="card-header">
+            <h3 class="card-title">
+              💾 System Status
+            </h3>
+            <a [routerLink]="['/admin/medicine-order-stats']" class="view-all">
+              📊 Analytics <span>→</span>
+            </a>
+          </div>
+          
+          <div class="status-grid">
+            
+            <div class="status-item">
+              <div class="status-label">
+                <span>🗄️</span> Database
+              </div>
+              <div class="status-value online">
+                <span>✅</span> Online
+              </div>
+              <small class="status-detail">99.9% uptime</small>
+            </div>
+            
+            <div class="status-item">
+              <div class="status-label">
+                <span>☁️</span> API Server
+              </div>
+              <div class="status-value online">
+                <span>✅</span> Online
+              </div>
+              <small class="status-detail">200ms response</small>
+            </div>
+            
+            <div class="status-item">
+              <div class="status-label">
+                <span>📅</span> Today's Orders
+              </div>
+              <div class="status-value">
+                {{ todayOrders }}
+              </div>
+              <small class="status-detail">
+                <span>⬆️</span> +12% vs yesterday
+              </small>
+            </div>
+            
+            <div class="status-item">
+              <div class="status-label">
+                <span>❤️</span> System Health
+              </div>
+              <div class="status-value" style="color: #34d399;">
+                <span>✅</span> Excellent
+              </div>
+              <small class="status-detail">All systems go</small>
+            </div>
+          </div>
+          
+          <div class="stats-promo">
+            <span class="promo-text">
+              <span>📊</span> Need detailed analytics?
+            </span>
+            <a [routerLink]="['/admin/medicine-order-stats']" class="promo-button">
+              <span>📊</span> Open Medicine Order Statistics
+              <span>→</span>
+            </a>
+          </div>
+        </div>
+      </div>
+      
+      <div class="dashboard-footer">
+        <p class="footer-text">
+          <span>✅</span> MediTrack Admin Panel • 
+          <span>⏰</span> Last updated: {{ lastUpdated | date:'medium' }} • 
+          <span>📊</span> System v2.0
+        </p>
+      </div>
+    </div>
+  </main>
+</div>

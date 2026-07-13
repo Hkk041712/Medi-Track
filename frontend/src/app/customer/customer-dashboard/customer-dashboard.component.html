@@ -1,0 +1,157 @@
+<nav class="customer-navbar">
+  <div class="nav-container">
+    <div class="navbar-brand">
+      <i class="fas fa-prescription-bottle-alt"></i> MediTrack
+    </div>
+
+    <div class="user-welcome" *ngIf="user">
+      <i class="fas fa-user-circle"></i>
+      Welcome, {{ user.name || user.email }}
+    </div>
+
+    <ul class="nav-list">
+      <li class="nav-item">
+        <a class="nav-link" (click)="scrollToSection('medicines')">
+          <i class="fas fa-capsules"></i> Browse Medicines
+        </a>
+      </li>
+
+      <li class="nav-item">
+        <button class="logout-btn" (click)="logout()">
+          <i class="fas fa-sign-out-alt"></i> Logout
+        </button>
+      </li>
+    </ul>
+  </div>
+</nav>
+
+<main>
+  <div class="container">
+    <div class="dashboard-header">
+      <div class="welcome-section">
+        <h1 class="welcome-title">Customer Dashboard</h1>
+        <p class="welcome-subtitle">
+          Welcome to your personalized dashboard. Browse medicines and order what you need.
+        </p>
+      </div>
+      <div class="stats-section">
+        <h2 class="section-title">Your Overview</h2>
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon">
+              <i class="fas fa-shopping-cart"></i>
+            </div>
+            <div class="stat-value">{{ orderCount || 0 }}</div>
+            <div class="stat-label">Total Orders</div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon">
+              <i class="fas fa-capsules"></i>
+            </div>
+            <div class="stat-value">{{ medicineCount || 0 }}</div>
+            <div class="stat-label">Available Medicines</div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon">
+              <i class="fas fa-calendar-check"></i>
+            </div>
+            <div class="stat-value">{{ activeOrders || 0 }}</div>
+            <div class="stat-label">Active Orders</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="quick-actions">
+        <h2 class="section-title">Quick Actions</h2>
+        <div class="actions-grid">
+          <button class="action-btn" (click)="scrollToSection('medicines')">
+            <i class="fas fa-search"></i>
+            Browse Medicines
+          </button>
+          
+          <button class="action-btn secondary" routerLink="/customer/order">
+            <i class="fas fa-plus-circle"></i>
+            Place New Order
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="featured-medicines" id="medicines">
+      <h2 class="section-title">Featured Medicines</h2>
+      <p class="welcome-subtitle" style="text-align: center; margin-bottom: 30px;">
+        Popular and frequently purchased medicines
+      </p>
+
+      <div *ngIf="isLoading" class="loading-container" style="text-align: center; padding: 40px;">
+        <div class="spinner" style="
+          border: 4px solid rgba(52, 152, 219, 0.1);
+          border-left-color: #3498db;
+          border-radius: 50%;
+          width: 50px;
+          height: 50px;
+          animation: spin 1s linear infinite;
+          margin: 0 auto 20px;
+        "></div>
+        <p style="color: #3498db; font-weight: 600;">Loading medicines...</p>
+      </div>
+
+      <div *ngIf="errorMessage && !isLoading" class="error-container" style="text-align: center; padding: 30px;">
+        <i class="fas fa-exclamation-triangle" style="font-size: 3rem; color: #e74c3c; margin-bottom: 15px;"></i>
+        <p style="color: #e74c3c; margin-bottom: 20px;">{{ errorMessage }}</p>
+        <button (click)="refreshData()" class="action-btn" style="background: #3498db;">
+          <i class="fas fa-redo"></i> Retry Loading
+        </button>
+      </div>
+
+      <div *ngIf="!isLoading && !errorMessage" class="medicines-grid">
+        <div class="medicine-card" *ngFor="let medicine of featuredMedicines">
+          <div class="medicine-header">
+            <span class="medicine-code">{{ medicine.MCode || 'N/A' }}</span>
+            <span class="medicine-category">{{ medicine.MCategory || 'General' }}</span>
+          </div>
+          
+          <h3 class="medicine-name">{{ medicine.MName || 'Unknown Medicine' }}</h3>
+
+          <div *ngIf="medicine.MStart_Validation || medicine.MEnd_Validation" 
+               style="font-size: 0.85rem; color: #95a5a6; margin-bottom: 10px;">
+            <i class="fas fa-calendar-alt"></i>
+            <span *ngIf="medicine.MStart_Validation">
+              From: {{ medicine.MStart_Validation | date:'shortDate' }}
+            </span>
+            <span *ngIf="medicine.MEnd_Validation">
+              To: {{ medicine.MEnd_Validation | date:'shortDate' }}
+            </span>
+          </div>
+          
+          <div class="medicine-details">
+            <div class="medicine-price">{{ formatPrice(medicine.MPrice) }}</div>
+            <div [ngClass]="getStockClass(medicine.MStock)" class="medicine-stock">
+              {{ getStockText(medicine.MStock) }}
+            </div>
+          </div>
+
+          <button class="action-btn" style="margin-top: 15px; padding: 10px; width: 100%;" 
+                  routerLink="/customer/order">
+            <i class="fas fa-cart-plus"></i> Add to Cart
+          </button>
+        </div>
+      </div>
+
+      <div *ngIf="!isLoading && !errorMessage && featuredMedicines.length === 0" 
+           class="empty-state" style="text-align: center; padding: 40px;">
+        <i class="fas fa-capsules" style="font-size: 3rem; color: #bdc3c7; margin-bottom: 20px;"></i>
+        <p style="color: #7f8c8d; font-size: 1.2rem;">No medicines available.</p>
+        <p style="color: #95a5a6; font-size: 1rem; margin-top: 10px;">
+          Check if your Laravel API is running and medicines table has data.
+        </p>
+      </div>
+    </div>
+  </div>
+
+
+</main>
